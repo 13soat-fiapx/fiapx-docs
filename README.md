@@ -1,5 +1,7 @@
 # fiapx-docs
 
+![Logo](./images/logo_video.svg)
+
 Repositório central de documentação do projeto **FIAP X**, desenvolvido no Hackathon da Pós-Tech em Software Architecture da FIAP.
 
 O projeto tem como objetivo processar múltiplos vídeos simultaneamente, expondo os resultados via API, com suporte a autenticação, notificações por e-mail e escalabilidade automática sob picos de carga.

@@ -13,13 +13,6 @@ Esta pasta separa contratos formais, guias de leitura e documentação HTML gera
 | `generated/openapi/index.html` | Gerado | Documentação HTML do OpenAPI. |
 | `generated/asyncapi/index.html` | Gerado | Documentação HTML do AsyncAPI. |
 
-## Regra prática
-
-- Edite manualmente apenas `specs/` e `guides/`.
-- Não edite `generated/` manualmente; regenere os HTMLs pelos comandos abaixo.
-- Mantenha paths, query parameters, campos e eventos em inglês.
-- Mantenha textos explicativos em pt-BR.
-
 ## Validação
 
 A partir desta pasta (`fiapx-docs/docs/contracts`):

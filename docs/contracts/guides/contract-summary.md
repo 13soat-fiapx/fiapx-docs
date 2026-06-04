@@ -92,4 +92,4 @@ Os contratos formais continuam em:
 | Evento | Campos principais |
 |---|---|
 | `VideoProcessingRequested` | `processingJobId`, `userId`, `description`, `author`, `clientReference`, `inputFile`, `outputPrefix`, `requestedAt`. |
-| `VideoProcessingCompleted` | `processingJobId`, `status`, `estimatedCompletionTime`, `messages`, `result`, `completedAt`. |
+| `VideoProcessingCompleted` | `processingJobId`, `user.id`, `user.name`, `user.email`, `status`, `estimatedCompletionTime`, `messages`, `result`, `completedAt`. |

@@ -230,6 +230,25 @@ components:
         checksum:
           type: string
 
+    UserNotificationTarget:
+      type: object
+      additionalProperties: false
+      required: [id, name, email]
+      properties:
+        id:
+          type: string
+          description: Subject do usuário autenticado, propagado do processing job original.
+          examples: [auth0|abc123]
+        name:
+          type: string
+          description: Nome do usuário para composição da notificação.
+          examples: [Fulano de Tal]
+        email:
+          type: string
+          format: email
+          description: E-mail do usuário destinatário da notificação.
+          examples: [fulano@example.com]
+
     VideoProcessingRequestedPayload:
       type: object
       additionalProperties: false
@@ -266,6 +285,7 @@ components:
       additionalProperties: false
       required:
         - processingJobId
+        - user
         - status
         - messages
         - completedAt
@@ -273,6 +293,8 @@ components:
         processingJobId:
           type: string
           format: uuid
+        user:
+          $ref: '#/components/schemas/UserNotificationTarget'
         status:
           $ref: '#/components/schemas/ProcessingTerminalStatus'
         estimatedCompletionTime:
@@ -359,6 +381,10 @@ components:
             source: fiapx-processor
           payload:
             processingJobId: 8f160f70-b26b-4eb2-8ff9-c69b4f8d2e0e
+            user:
+              id: auth0|abc123
+              name: Fulano de Tal
+              email: fulano@example.com
             status: succeeded
             messages:
               - code: PROC-1000

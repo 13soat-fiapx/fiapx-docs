@@ -271,6 +271,7 @@
             "additionalProperties": false,
             "required": [
               "processingJobId",
+              "user",
               "status",
               "messages",
               "completedAt"
@@ -280,6 +281,43 @@
                 "type": "string",
                 "format": "uuid",
                 "x-parser-schema-id": "<anonymous-schema-23>"
+              },
+              "user": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "name",
+                  "email"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Subject do usuário autenticado, propagado do processing job original.",
+                    "examples": [
+                      "auth0|abc123"
+                    ],
+                    "x-parser-schema-id": "<anonymous-schema-24>"
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Nome do usuário para composição da notificação.",
+                    "examples": [
+                      "Fulano de Tal"
+                    ],
+                    "x-parser-schema-id": "<anonymous-schema-25>"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "description": "E-mail do usuário destinatário da notificação.",
+                    "examples": [
+                      "fulano@example.com"
+                    ],
+                    "x-parser-schema-id": "<anonymous-schema-26>"
+                  }
+                },
+                "x-parser-schema-id": "UserNotificationTarget"
               },
               "status": {
                 "type": "string",
@@ -293,7 +331,7 @@
                 "type": "string",
                 "format": "date-time",
                 "description": "Última estimativa de conclusão calculada antes do término do processamento.",
-                "x-parser-schema-id": "<anonymous-schema-24>"
+                "x-parser-schema-id": "<anonymous-schema-27>"
               },
               "messages": {
                 "type": "array",
@@ -312,14 +350,14 @@
                       "examples": [
                         "PROC-0007"
                       ],
-                      "x-parser-schema-id": "<anonymous-schema-26>"
+                      "x-parser-schema-id": "<anonymous-schema-29>"
                     },
                     "message": {
                       "type": "string",
                       "examples": [
                         "ZIP gerado com sucesso."
                       ],
-                      "x-parser-schema-id": "<anonymous-schema-27>"
+                      "x-parser-schema-id": "<anonymous-schema-30>"
                     },
                     "severity": {
                       "type": "string",
@@ -333,7 +371,7 @@
                   },
                   "x-parser-schema-id": "ProcessingMessage"
                 },
-                "x-parser-schema-id": "<anonymous-schema-25>"
+                "x-parser-schema-id": "<anonymous-schema-28>"
               },
               "result": {
                 "type": "object",
@@ -349,16 +387,16 @@
                     "properties": {
                       "bucket": {
                         "type": "string",
-                        "x-parser-schema-id": "<anonymous-schema-29>"
+                        "x-parser-schema-id": "<anonymous-schema-32>"
                       },
                       "key": {
                         "type": "string",
-                        "x-parser-schema-id": "<anonymous-schema-30>"
+                        "x-parser-schema-id": "<anonymous-schema-33>"
                       },
                       "region": {
                         "type": "string",
                         "default": "us-east-1",
-                        "x-parser-schema-id": "<anonymous-schema-31>"
+                        "x-parser-schema-id": "<anonymous-schema-34>"
                       }
                     },
                     "x-parser-schema-id": "S3ObjectRef"
@@ -366,19 +404,19 @@
                   "sizeBytes": {
                     "type": "integer",
                     "minimum": 0,
-                    "x-parser-schema-id": "<anonymous-schema-32>"
+                    "x-parser-schema-id": "<anonymous-schema-35>"
                   },
                   "checksum": {
                     "type": "string",
-                    "x-parser-schema-id": "<anonymous-schema-33>"
+                    "x-parser-schema-id": "<anonymous-schema-36>"
                   }
                 },
-                "x-parser-schema-id": "<anonymous-schema-28>"
+                "x-parser-schema-id": "<anonymous-schema-31>"
               },
               "completedAt": {
                 "type": "string",
                 "format": "date-time",
-                "x-parser-schema-id": "<anonymous-schema-34>"
+                "x-parser-schema-id": "<anonymous-schema-37>"
               }
             },
             "x-parser-schema-id": "VideoProcessingCompletedPayload"
@@ -400,6 +438,11 @@
               },
               "payload": {
                 "processingJobId": "8f160f70-b26b-4eb2-8ff9-c69b4f8d2e0e",
+                "user": {
+                  "id": "auth0|abc123",
+                  "name": "Fulano de Tal",
+                  "email": "fulano@example.com"
+                },
                 "status": "succeeded",
                 "messages": [
                   {
@@ -509,6 +552,7 @@
       "EventHeaders": "$ref:$.channels.videoProcessingQueue.messages.videoProcessingRequested.headers",
       "S3ObjectRef": "$ref:$.channels.videoNotificationQueue.messages.videoProcessingCompleted.payload.properties.result.properties.zipFile",
       "InputFileRef": "$ref:$.channels.videoProcessingQueue.messages.videoProcessingRequested.payload.properties.inputFile",
+      "UserNotificationTarget": "$ref:$.channels.videoNotificationQueue.messages.videoProcessingCompleted.payload.properties.user",
       "VideoProcessingRequestedPayload": "$ref:$.channels.videoProcessingQueue.messages.videoProcessingRequested.payload",
       "VideoProcessingCompletedPayload": "$ref:$.channels.videoNotificationQueue.messages.videoProcessingCompleted.payload"
     },

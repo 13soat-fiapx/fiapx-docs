@@ -45,7 +45,7 @@ O worker realiza as seguintes etapas:
 3. Compacta os frames em um arquivo `.zip`.
 4. Persiste o resultado no S3.
 5. Atualiza o status do processamento no banco de dados.
-6. Atualiza o status do processamento e envia uma notificação por e-mail ao usuário.
+6. Publica uma mensagem na fila para notificação por e-mail ao usuário.
 
 ## Armazenamento
 

@@ -15,7 +15,7 @@ Esta pasta separa contratos formais, guias de leitura e documentação HTML gera
 
 ## Validação
 
-A partir desta pasta (`fiapx-docs/docs/contracts`):
+Em (`fiapx-docs/docs/contracts`):
 
 ```powershell
 npx -y @redocly/cli lint "specs/openapi.yaml"
@@ -25,7 +25,7 @@ npx -y @asyncapi/cli validate "specs/asyncapi.yaml"
 
 ## Geração dos HTMLs
 
-Ao executar a partir desta pasta (`fiapx-docs/docs/contracts`):
+Em (`fiapx-docs/docs/contracts`):
 
 ```powershell
 npx -y @redocly/cli build-docs "specs/openapi.yaml" -o "generated/openapi/index.html"

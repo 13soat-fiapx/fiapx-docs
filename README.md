@@ -53,9 +53,6 @@ mantidos em repositório dedicado.
 <!-- Mantenha a lista em ordem alfabética -->
 
 - [Arquitetura](./docs/architecture.md)
-- [AsyncAPI HTML](./docs/contracts/generated/asyncapi/index.html)
 - [Contract first](./docs/contracts/guides/contract.md)
-- [Contratos e geração de HTML](./docs/contracts/README.md)
-- [OpenAPI HTML](./docs/contracts/generated/openapi/index.html)
 - [Resumo dos contratos](./docs/contracts/guides/contract-summary.md)
-- [Roadmap v2 dos contratos](./docs/contracts/guides/v2-roadmap.md)
+- [Contratos e geração de HTML](./docs/contracts/README.md)

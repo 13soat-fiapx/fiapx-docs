@@ -17,14 +17,15 @@ Veja os [objetivos do projeto](./docs/objectives.md) para o detalhamento complet
 As fases 1 a 4 foram desenvolvidas no contexto de uma oficina mecânica e estão documentadas no
 [repositório central do projeto anterior](https://github.com/FIAP-POS-TECH-13SOAT-MECHANICS/Mechanics-13soat).
 
-## Microsserviços do projeto
-
-Consulte [Microsserviços](./docs/microservices.md) para detalhes.
+## Repositórios do projeto
 
 <!-- Mantenha a lista em ordem alfabética -->
 
-- [Link 1](#): descrição curta
-- [Link 2](#): descrição curta
+- [fiapx-api](https://github.com/13soat-fiapx/fiapx-api): API para consulta e cadastro de vídeos
+- [fiapx-infra](https://github.com/13soat-fiapx/fiapx-infra): repositório IaC do projeto
+- [fiapx-notifier](https://github.com/13soat-fiapx/fiapx-notifier): ScaledJob para disparo de notificações do sistema
+- [fiapx-processor](https://github.com/13soat-fiapx/fiapx-processor): ScaledJob para processamento assíncrono de vídeos
+- [fiapx-web](https://github.com/13soat-fiapx/fiapx-web): interface web para acesso ao sistema
 
 ## Autenticação
 

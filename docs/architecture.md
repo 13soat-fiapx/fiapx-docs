@@ -94,5 +94,6 @@ O sistema roda em **Amazon EKS**, provisionado via Terraform. Os principais recu
 - DynamoDB.
 - Buckets S3.
 - Secrets Manager (credenciais e configurações sensíveis)
+
 O provisionamento e as instruções de configuração do ambiente estão no
 [repositório de infraestrutura](https://github.com/13soat-fiapx/fiapx-infra).

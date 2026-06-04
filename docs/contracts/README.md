@@ -10,7 +10,6 @@ Esta pasta separa contratos formais, guias de leitura e documentação HTML gera
 | `specs/asyncapi.yaml` | Fonte editável | Contrato de eventos/mensageria. |
 | `guides/contract.md` | Guia editável | Decisões, princípios e fluxo Contract First. |
 | `guides/contract-summary.md` | Guia editável | Resumo legível em tabelas. |
-| `guides/v2-roadmap.md` | Guia editável | Features removidas do v1 e planejadas para v2. |
 | `generated/openapi/index.html` | Gerado | Documentação HTML do OpenAPI. |
 | `generated/asyncapi/index.html` | Gerado | Documentação HTML do AsyncAPI. |
 

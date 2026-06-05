@@ -146,7 +146,7 @@ paths:
       summary: Confirma que o upload direto no S3 foi concluído
       description: |
         Após confirmar o objeto no S3, a API atualiza o status para `queued`, persiste o progresso no DynamoDB
-        e publica o evento `VideoProcessingRequested` na fila `video-processing-v1`.
+        e publica o evento `VideoProcessingRequested` na fila `video-processing-requested`.
       operationId: completeProcessingJobUpload
       parameters:
         - $ref: '#/components/parameters/ProcessingJobIdPath'

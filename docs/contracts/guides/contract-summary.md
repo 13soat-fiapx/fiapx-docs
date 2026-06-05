@@ -70,9 +70,9 @@ Os contratos formais continuam em:
 
 | Fila | Evento | `eventType` | Produtor | Consumidor | Momento |
 |---|---|---|---|---|---|
-| `video-processing-v1` | `VideoProcessingRequested` | `video.processing.requested` | `fiapx-api` | `fiapx-processor` | Depois da confirmação do upload no S3. |
-| `video-notification-v1` | `VideoProcessingCompleted` | `video.processing.completed` | `fiapx-processor` | `fiapx-notifier` | Ao concluir com sucesso ou falha. |
-| `video-processing-dlq-v1` | DLQ | Não se aplica | SQS | Operação de suporte | Após tentativas esgotadas. |
+| `video-processing-requested` | `VideoProcessingRequested` | `video.processing.requested` | `fiapx-api` | `fiapx-processor` | Depois da confirmação do upload no S3. |
+| `video-processing-completed` | `VideoProcessingCompleted` | `video.processing.completed` | `fiapx-processor` | `fiapx-notifier` | Ao concluir com sucesso ou falha. |
+| `video-processing-requested-dlq` | DLQ | Não se aplica | SQS | Operação de suporte | Após tentativas esgotadas. |
 
 ## Cabeçalhos de Evento (Mensageria)
 

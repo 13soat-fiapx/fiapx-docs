@@ -42,9 +42,9 @@ servers:
     description: Ambiente local para testes de contrato e desenvolvimento.
 
 channels:
-  videoProcessingQueue:
-    address: video-processing-v1
-    title: Video processing queue
+  videoProcessingRequestedQueue:
+    address: video-processing-requested
+    title: Video processing requested queue
     summary: Fila para solicitações de processamento de vídeo.
     description: |
       Produtor: fiapx-api.
@@ -56,10 +56,10 @@ channels:
       videoProcessingRequested:
         $ref: '#/components/messages/VideoProcessingRequested'
 
-  videoNotificationQueue:
-    address: video-notification-v1
-    title: Video notification queue
-    summary: Fila para notificações de conclusão do processamento.
+  videoProcessingCompletedQueue:
+    address: video-processing-completed
+    title: Video processing completed queue
+    summary: Fila para eventos de conclusão do processamento.
     description: |
       Produtor: fiapx-processor.
       Consumidor: fiapx-notifier.
@@ -70,10 +70,10 @@ channels:
       videoProcessingCompleted:
         $ref: '#/components/messages/VideoProcessingCompleted'
 
-  videoProcessingDlq:
-    address: video-processing-dlq-v1
-    title: Video processing DLQ
-    summary: DLQ para falhas de consumo de mensagens.
+  videoProcessingRequestedDlq:
+    address: video-processing-requested-dlq
+    title: Video processing requested DLQ
+    summary: DLQ para falhas de consumo de solicitações de processamento.
     description: Fila usada após o esgotamento do número máximo de recebimentos.
     servers:
       - $ref: '#/servers/awsStudent'
@@ -81,50 +81,47 @@ channels:
     messages:
       videoProcessingRequested:
         $ref: '#/components/messages/VideoProcessingRequested'
-      videoProcessingCompleted:
-        $ref: '#/components/messages/VideoProcessingCompleted'
 
 operations:
   publishVideoProcessingRequested:
     action: send
     channel:
-      $ref: '#/channels/videoProcessingQueue'
+      $ref: '#/channels/videoProcessingRequestedQueue'
     summary: API publica uma solicitação de processamento após confirmar o upload no S3.
     messages:
-      - $ref: '#/channels/videoProcessingQueue/messages/videoProcessingRequested'
+      - $ref: '#/channels/videoProcessingRequestedQueue/messages/videoProcessingRequested'
 
   consumeVideoProcessingRequested:
     action: receive
     channel:
-      $ref: '#/channels/videoProcessingQueue'
+      $ref: '#/channels/videoProcessingRequestedQueue'
     summary: Worker do processor consome uma solicitação de processamento de vídeo.
     messages:
-      - $ref: '#/channels/videoProcessingQueue/messages/videoProcessingRequested'
+      - $ref: '#/channels/videoProcessingRequestedQueue/messages/videoProcessingRequested'
 
   publishVideoProcessingCompleted:
     action: send
     channel:
-      $ref: '#/channels/videoNotificationQueue'
+      $ref: '#/channels/videoProcessingCompletedQueue'
     summary: Worker do processor publica um evento de conclusão do processamento.
     messages:
-      - $ref: '#/channels/videoNotificationQueue/messages/videoProcessingCompleted'
+      - $ref: '#/channels/videoProcessingCompletedQueue/messages/videoProcessingCompleted'
 
   consumeVideoProcessingCompleted:
     action: receive
     channel:
-      $ref: '#/channels/videoNotificationQueue'
+      $ref: '#/channels/videoProcessingCompletedQueue'
     summary: Notifier consome um evento de conclusão do processamento.
     messages:
-      - $ref: '#/channels/videoNotificationQueue/messages/videoProcessingCompleted'
+      - $ref: '#/channels/videoProcessingCompletedQueue/messages/videoProcessingCompleted'
 
-  consumeVideoProcessingDlq:
+  consumeVideoProcessingRequestedDlq:
     action: receive
     channel:
-      $ref: '#/channels/videoProcessingDlq'
+      $ref: '#/channels/videoProcessingRequestedDlq'
     summary: Operação de suporte para triagem ou reprocessamento.
     messages:
-      - $ref: '#/channels/videoProcessingDlq/messages/videoProcessingRequested'
-      - $ref: '#/channels/videoProcessingDlq/messages/videoProcessingCompleted'
+      - $ref: '#/channels/videoProcessingRequestedDlq/messages/videoProcessingRequested'
 
 components:
   schemas:
@@ -175,7 +172,7 @@ components:
           description: Tipo canônico do evento.
         eventVersion:
           type: string
-          description: Versão do contrato do evento.
+          description: Versão do payload/evento usada pelo consumidor antes da desserialização.
           examples: ['1.0']
         traceparent:
           type: string

@@ -40,9 +40,9 @@
     }
   },
   "channels": {
-    "videoProcessingQueue": {
-      "address": "video-processing-v1",
-      "title": "Video processing queue",
+    "videoProcessingRequestedQueue": {
+      "address": "video-processing-requested",
+      "title": "Video processing requested queue",
       "summary": "Fila para solicitações de processamento de vídeo.",
       "description": "Produtor: fiapx-api.\nConsumidor: workers do fiapx-processor.\n",
       "servers": [
@@ -80,7 +80,7 @@
               },
               "eventVersion": {
                 "type": "string",
-                "description": "Versão do contrato do evento.",
+                "description": "Versão do payload/evento usada pelo consumidor antes da desserialização.",
                 "examples": [
                   "1.0"
                 ],
@@ -248,12 +248,12 @@
           "x-parser-unique-object-id": "videoProcessingRequested"
         }
       },
-      "x-parser-unique-object-id": "videoProcessingQueue"
+      "x-parser-unique-object-id": "videoProcessingRequestedQueue"
     },
-    "videoNotificationQueue": {
-      "address": "video-notification-v1",
-      "title": "Video notification queue",
-      "summary": "Fila para notificações de conclusão do processamento.",
+    "videoProcessingCompletedQueue": {
+      "address": "video-processing-completed",
+      "title": "Video processing completed queue",
+      "summary": "Fila para eventos de conclusão do processamento.",
       "description": "Produtor: fiapx-processor.\nConsumidor: fiapx-notifier.\n",
       "servers": [
         "$ref:$.servers.awsStudent",
@@ -265,7 +265,7 @@
           "title": "Processamento de vídeo concluído",
           "summary": "Evento emitido pelo worker do processor quando o processamento termina com sucesso ou falha.",
           "contentType": "application/json",
-          "headers": "$ref:$.channels.videoProcessingQueue.messages.videoProcessingRequested.headers",
+          "headers": "$ref:$.channels.videoProcessingRequestedQueue.messages.videoProcessingRequested.headers",
           "payload": {
             "type": "object",
             "additionalProperties": false,
@@ -467,70 +467,68 @@
           "x-parser-unique-object-id": "videoProcessingCompleted"
         }
       },
-      "x-parser-unique-object-id": "videoNotificationQueue"
+      "x-parser-unique-object-id": "videoProcessingCompletedQueue"
     },
-    "videoProcessingDlq": {
-      "address": "video-processing-dlq-v1",
-      "title": "Video processing DLQ",
-      "summary": "DLQ para falhas de consumo de mensagens.",
+    "videoProcessingRequestedDlq": {
+      "address": "video-processing-requested-dlq",
+      "title": "Video processing requested DLQ",
+      "summary": "DLQ para falhas de consumo de solicitações de processamento.",
       "description": "Fila usada após o esgotamento do número máximo de recebimentos.",
       "servers": [
         "$ref:$.servers.awsStudent",
         "$ref:$.servers.local"
       ],
       "messages": {
-        "videoProcessingRequested": "$ref:$.channels.videoProcessingQueue.messages.videoProcessingRequested",
-        "videoProcessingCompleted": "$ref:$.channels.videoNotificationQueue.messages.videoProcessingCompleted"
+        "videoProcessingRequested": "$ref:$.channels.videoProcessingRequestedQueue.messages.videoProcessingRequested"
       },
-      "x-parser-unique-object-id": "videoProcessingDlq"
+      "x-parser-unique-object-id": "videoProcessingRequestedDlq"
     }
   },
   "operations": {
     "publishVideoProcessingRequested": {
       "action": "send",
-      "channel": "$ref:$.channels.videoProcessingQueue",
+      "channel": "$ref:$.channels.videoProcessingRequestedQueue",
       "summary": "API publica uma solicitação de processamento após confirmar o upload no S3.",
       "messages": [
-        "$ref:$.channels.videoProcessingQueue.messages.videoProcessingRequested"
+        "$ref:$.channels.videoProcessingRequestedQueue.messages.videoProcessingRequested"
       ],
       "x-parser-unique-object-id": "publishVideoProcessingRequested"
     },
     "consumeVideoProcessingRequested": {
       "action": "receive",
-      "channel": "$ref:$.channels.videoProcessingQueue",
+      "channel": "$ref:$.channels.videoProcessingRequestedQueue",
       "summary": "Worker do processor consome uma solicitação de processamento de vídeo.",
       "messages": [
-        "$ref:$.channels.videoProcessingQueue.messages.videoProcessingRequested"
+        "$ref:$.channels.videoProcessingRequestedQueue.messages.videoProcessingRequested"
       ],
       "x-parser-unique-object-id": "consumeVideoProcessingRequested"
     },
     "publishVideoProcessingCompleted": {
       "action": "send",
-      "channel": "$ref:$.channels.videoNotificationQueue",
+      "channel": "$ref:$.channels.videoProcessingCompletedQueue",
       "summary": "Worker do processor publica um evento de conclusão do processamento.",
       "messages": [
-        "$ref:$.channels.videoNotificationQueue.messages.videoProcessingCompleted"
+        "$ref:$.channels.videoProcessingCompletedQueue.messages.videoProcessingCompleted"
       ],
       "x-parser-unique-object-id": "publishVideoProcessingCompleted"
     },
     "consumeVideoProcessingCompleted": {
       "action": "receive",
-      "channel": "$ref:$.channels.videoNotificationQueue",
+      "channel": "$ref:$.channels.videoProcessingCompletedQueue",
       "summary": "Notifier consome um evento de conclusão do processamento.",
       "messages": [
-        "$ref:$.channels.videoNotificationQueue.messages.videoProcessingCompleted"
+        "$ref:$.channels.videoProcessingCompletedQueue.messages.videoProcessingCompleted"
       ],
       "x-parser-unique-object-id": "consumeVideoProcessingCompleted"
     },
-    "consumeVideoProcessingDlq": {
+    "consumeVideoProcessingRequestedDlq": {
       "action": "receive",
-      "channel": "$ref:$.channels.videoProcessingDlq",
+      "channel": "$ref:$.channels.videoProcessingRequestedDlq",
       "summary": "Operação de suporte para triagem ou reprocessamento.",
       "messages": [
-        "$ref:$.channels.videoProcessingQueue.messages.videoProcessingRequested",
-        "$ref:$.channels.videoNotificationQueue.messages.videoProcessingCompleted"
+        "$ref:$.channels.videoProcessingRequestedQueue.messages.videoProcessingRequested"
       ],
-      "x-parser-unique-object-id": "consumeVideoProcessingDlq"
+      "x-parser-unique-object-id": "consumeVideoProcessingRequestedDlq"
     }
   },
   "components": {
@@ -546,19 +544,19 @@
         ],
         "x-parser-schema-id": "ProcessingStatus"
       },
-      "ProcessingTerminalStatus": "$ref:$.channels.videoNotificationQueue.messages.videoProcessingCompleted.payload.properties.status",
-      "MessageSeverity": "$ref:$.channels.videoNotificationQueue.messages.videoProcessingCompleted.payload.properties.messages.items.properties.severity",
-      "ProcessingMessage": "$ref:$.channels.videoNotificationQueue.messages.videoProcessingCompleted.payload.properties.messages.items",
-      "EventHeaders": "$ref:$.channels.videoProcessingQueue.messages.videoProcessingRequested.headers",
-      "S3ObjectRef": "$ref:$.channels.videoNotificationQueue.messages.videoProcessingCompleted.payload.properties.result.properties.zipFile",
-      "InputFileRef": "$ref:$.channels.videoProcessingQueue.messages.videoProcessingRequested.payload.properties.inputFile",
-      "UserNotificationTarget": "$ref:$.channels.videoNotificationQueue.messages.videoProcessingCompleted.payload.properties.user",
-      "VideoProcessingRequestedPayload": "$ref:$.channels.videoProcessingQueue.messages.videoProcessingRequested.payload",
-      "VideoProcessingCompletedPayload": "$ref:$.channels.videoNotificationQueue.messages.videoProcessingCompleted.payload"
+      "ProcessingTerminalStatus": "$ref:$.channels.videoProcessingCompletedQueue.messages.videoProcessingCompleted.payload.properties.status",
+      "MessageSeverity": "$ref:$.channels.videoProcessingCompletedQueue.messages.videoProcessingCompleted.payload.properties.messages.items.properties.severity",
+      "ProcessingMessage": "$ref:$.channels.videoProcessingCompletedQueue.messages.videoProcessingCompleted.payload.properties.messages.items",
+      "EventHeaders": "$ref:$.channels.videoProcessingRequestedQueue.messages.videoProcessingRequested.headers",
+      "S3ObjectRef": "$ref:$.channels.videoProcessingCompletedQueue.messages.videoProcessingCompleted.payload.properties.result.properties.zipFile",
+      "InputFileRef": "$ref:$.channels.videoProcessingRequestedQueue.messages.videoProcessingRequested.payload.properties.inputFile",
+      "UserNotificationTarget": "$ref:$.channels.videoProcessingCompletedQueue.messages.videoProcessingCompleted.payload.properties.user",
+      "VideoProcessingRequestedPayload": "$ref:$.channels.videoProcessingRequestedQueue.messages.videoProcessingRequested.payload",
+      "VideoProcessingCompletedPayload": "$ref:$.channels.videoProcessingCompletedQueue.messages.videoProcessingCompleted.payload"
     },
     "messages": {
-      "VideoProcessingRequested": "$ref:$.channels.videoProcessingQueue.messages.videoProcessingRequested",
-      "VideoProcessingCompleted": "$ref:$.channels.videoNotificationQueue.messages.videoProcessingCompleted"
+      "VideoProcessingRequested": "$ref:$.channels.videoProcessingRequestedQueue.messages.videoProcessingRequested",
+      "VideoProcessingCompleted": "$ref:$.channels.videoProcessingCompletedQueue.messages.videoProcessingCompleted"
     }
   },
   "x-parser-spec-parsed": true,

@@ -185,13 +185,14 @@ curl --location --request GET 'https://api.fiapx.com/v1/files/<fileId>/content' 
 
 | Fila | Papel |
 |---|---|
-| `video-processing-v1` | Recebe solicitações de processamento. |
-| `video-notification-v1` | Recebe eventos de conclusão para envio de e-mail. |
-| `video-processing-dlq-v1` | Recebe mensagens após falhas repetidas de consumo. |
+| `video-processing-requested` | Recebe solicitações de processamento de vídeo. |
+| `video-processing-completed` | Recebe eventos de conclusão para envio de e-mail. |
+| `video-processing-requested-dlq` | Recebe mensagens após falhas repetidas de consumo da fila `video-processing-requested`. |
 
 Garantias e regras:
 
 - SQS é at-least-once; consumidores devem ser idempotentes.
+- Os nomes das filas não carregam sufixo de versão; a versão do payload/evento fica no header `eventVersion`.
 - Deduplicação lógica por `processingJobId` e `eventId`.
 - O worker do processor atualiza progresso no DynamoDB durante a execução.
 - KEDA escala workers do `fiapx-processor` a partir da fila de processamento; esse comportamento é operacional, não um campo do payload.

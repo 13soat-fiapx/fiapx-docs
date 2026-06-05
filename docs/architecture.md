@@ -25,12 +25,12 @@ Nenhum processamento de vídeo ocorre na API. Depois que o cliente confirma o up
 2. API cria o job em DynamoDB com `status=upload_pending` e retorna uma URL assinada de upload.
 3. Usuário envia o vídeo diretamente ao bucket S3, no prefixo `videos/{processingJobId}/`.
 4. Usuário confirma o upload em `POST /v1/processing-jobs/{processingJobId}/upload-completion`.
-5. API publica `VideoProcessingRequested` na fila `video-processing-v1`, contendo a key S3 do vídeo.
+5. API publica `VideoProcessingRequested` na fila `video-processing-requested`, contendo a key S3 do vídeo.
 6. KEDA escala um worker do `fiapx-processor` para consumir a mensagem da fila.
 7. O worker do processor separa os frames do vídeo e grava em `frames/{processingJobId}/` no S3.
 8. O worker do processor atualiza progresso e status no DynamoDB.
 9. O worker do processor monta `frames/{processingJobId}/frames.zip` no S3.
-10. O worker do processor publica `VideoProcessingCompleted` na fila `video-notification-v1`.
+10. O worker do processor publica `VideoProcessingCompleted` na fila `video-processing-completed`.
 11. Notifier envia e-mail informando que os frames estão prontos ou que houve falha.
 12. API libera o download por `GET /v1/files/{fileId}/content`, redirecionando para URL assinada do S3.
 
@@ -40,9 +40,9 @@ O desacoplamento entre a API e o processamento é feito via **Amazon SQS**.
 
 | Fila | Produtor | Consumidor | Evento |
 |---|---|---|---|
-| `video-processing-v1` | `fiapx-api` | `fiapx-processor` | `VideoProcessingRequested` |
-| `video-notification-v1` | `fiapx-processor` | `fiapx-notifier` | `VideoProcessingCompleted` |
-| `video-processing-dlq-v1` | SQS | Operação de suporte | Mensagens com falha repetida |
+| `video-processing-requested` | `fiapx-api` | `fiapx-processor` | `VideoProcessingRequested` |
+| `video-processing-completed` | `fiapx-processor` | `fiapx-notifier` | `VideoProcessingCompleted` |
+| `video-processing-requested-dlq` | SQS | Operação de suporte | Mensagens com falha repetida |
 
 Essa abordagem garante que nenhuma requisição seja perdida em picos de carga: mensagens aguardam na fila até que
 um worker do processor esteja disponível para processá-las.

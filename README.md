@@ -6,7 +6,7 @@ Repositório central de documentação do projeto **FIAP X**, desenvolvido no Ha
 
 O projeto tem como objetivo processar múltiplos vídeos simultaneamente, expondo os resultados via API, com suporte a autenticação, notificações por e-mail e escalabilidade automática sob picos de carga.
 
-Veja os [objetivos do projeto](./docs/objectives.md) para o detalhamento completo dos requisitos funcionais e técnicos.
+Veja a [arquitetura](./docs/architecture.md) e os [contratos](./docs/contracts/README.md) para o detalhamento dos requisitos técnicos da fase atual.
 
 - [x] **Fase 1**: Implementação inicial em arquitetura monolítica
 - [x] **Fase 2**: Evolução da arquitetura e CI/CD para infraestrutura e deploy
@@ -53,14 +53,6 @@ mantidos em repositório dedicado.
 <!-- Mantenha a lista em ordem alfabética -->
 
 - [Arquitetura](./docs/architecture.md)
-- [Autenticação e autorização](./docs/auth.md)
-- [CI/CD](./docs/cicd.md)
-- [Configuração do ambiente](./docs/configuration.md)
-- [Decisões técnicas](./docs/technical-decisions.md)
-- [Diagramas](./docs/diagrams.md)
-- [Limites do sistema](./docs/limits.md)
-- [Mensageria](./docs/messaging.md)
-- [Microsserviços](./docs/microservices.md)
-- [Monitoramento](./docs/observability.md)
-- [Notificações](./docs/notifications.md)
-- [Objetivos do projeto](./docs/objectives.md)
+- [Contract first](./docs/contracts/guides/contract.md)
+- [Resumo dos contratos](./docs/contracts/guides/contract-summary.md)
+- [Contratos e geração de HTML](./docs/contracts/README.md)

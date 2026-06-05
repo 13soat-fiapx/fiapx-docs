@@ -1,0 +1,39 @@
+# Contratos
+
+Esta pasta separa contratos formais, guias de leitura e documentação HTML gerada.
+
+## Estrutura
+
+| Caminho | Tipo | Uso |
+|---|---|---|
+| `specs/openapi.yaml` | Fonte editável | Contrato REST da API. |
+| `specs/asyncapi.yaml` | Fonte editável | Contrato de eventos/mensageria. |
+| `guides/contract.md` | Guia editável | Decisões, princípios e fluxo Contract First. |
+| `guides/contract-summary.md` | Guia editável | Resumo legível em tabelas. |
+| `generated/openapi/index.html` | Gerado | Documentação HTML do OpenAPI. |
+| `generated/asyncapi/index.html` | Gerado | Documentação HTML do AsyncAPI. |
+
+## Validação
+
+Em (`fiapx-docs/docs/contracts`):
+
+```powershell
+npx -y @redocly/cli lint "specs/openapi.yaml"
+npx -y @asyncapi/cli validate "specs/asyncapi.yaml"
+```
+
+
+## Geração dos HTMLs
+
+Em (`fiapx-docs/docs/contracts`):
+
+```powershell
+npx -y @redocly/cli build-docs "specs/openapi.yaml" -o "generated/openapi/index.html"
+npx -y @asyncapi/cli generate fromTemplate "specs/asyncapi.yaml" "@asyncapi/html-template" --output "generated/asyncapi" --force-write
+```
+
+## Referências
+
+- Redocly CLI `build-docs`: https://redocly.com/docs/cli/commands/build-docs/
+- AsyncAPI CLI: https://www.asyncapi.com/docs/tools/cli/usage
+- AsyncAPI Generator: https://www.asyncapi.com/docs/tools/generator/usage

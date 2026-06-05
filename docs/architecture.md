@@ -4,10 +4,8 @@ Visão geral dos componentes do sistema FIAP X e como eles se comunicam.
 
 ![Diagrama de arquitetura](./images/architecture.svg)
 
-O sistema é composto por uma API HTTP, um worker de processamento e os recursos de infraestrutura que os suportam.
-O fluxo principal começa no envio de um vídeo pelo cliente e termina com o arquivo `.zip` de frames disponível para
-download, com notificação por e-mail ao término do processamento.
-
+O sistema é composto por uma API HTTP (`fiapx-api`), um serviço de processamento assíncrono (`fiapx-processor`), um notifier (`fiapx-notifier`) e os recursos de infraestrutura que os suportam.
+O fluxo principal começa no envio de um vídeo pelo cliente , segue com upload direto no S3 e termina com o arquivo `.zip` de frames disponível para download, com notificação por e-mail ao término do processamento.
 ## Autenticação
 
 A autenticação é gerenciada pelo [Auth0](https://auth0.com). Todas as rotas da API, com exceção do login, exigem um
@@ -17,64 +15,84 @@ Consulte [Autenticação e autorização](./auth.md) para detalhes do fluxo e co
 
 ## API
 
-A API é responsável por receber requisições dos clientes, validar o token JWT e publicar mensagens na fila SQS.
-Ela também expõe os endpoints de listagem de status e download do resultado.
+A API é responsável por receber requisições dos clientes, validar o token JWT, cadastrar processing jobs, gerar URLs assinadas para upload direto no S3, confirmar uploads concluídos, publicar mensagens na fila SQS e expor endpoints de status e download.
 
-Nenhum processamento de vídeo ocorre na API. Após publicar a mensagem na fila, a requisição retorna imediatamente
-ao cliente.
+Nenhum processamento de vídeo ocorre na API. Depois que o cliente confirma o upload no S3, a API publica a mensagem de processamento e retorna imediatamente ao cliente.
+
+## Fluxo principal
+
+1. Usuário cadastra o vídeo na API com `POST /v1/processing-jobs`.
+2. API cria o job em DynamoDB com `status=upload_pending` e retorna uma URL assinada de upload.
+3. Usuário envia o vídeo diretamente ao bucket S3, no prefixo `videos/{processingJobId}/`.
+4. Usuário confirma o upload em `POST /v1/processing-jobs/{processingJobId}/upload-completion`.
+5. API publica `VideoProcessingRequested` na fila `video-processing-requested`, contendo a key S3 do vídeo.
+6. KEDA escala um worker do `fiapx-processor` para consumir a mensagem da fila.
+7. O worker do processor separa os frames do vídeo e grava em `frames/{processingJobId}/` no S3.
+8. O worker do processor atualiza progresso e status no DynamoDB.
+9. O worker do processor monta `frames/{processingJobId}/frames.zip` no S3.
+10. O worker do processor publica `VideoProcessingCompleted` na fila `video-processing-completed`.
+11. Notifier envia e-mail informando que os frames estão prontos ou que houve falha.
+12. API libera o download por `GET /v1/files/{fileId}/content`, redirecionando para URL assinada do S3.
 
 ## Mensageria
 
-O desacoplamento entre a API e o processamento é feito via **Amazon SQS**. A API publica uma mensagem por vídeo
-enviado. O worker consome essas mensagens de forma assíncrona.
+O desacoplamento entre a API e o processamento é feito via **Amazon SQS**.
+
+| Fila | Produtor | Consumidor | Evento |
+|---|---|---|---|
+| `video-processing-requested` | `fiapx-api` | `fiapx-processor` | `VideoProcessingRequested` |
+| `video-processing-completed` | `fiapx-processor` | `fiapx-notifier` | `VideoProcessingCompleted` |
+| `video-processing-requested-dlq` | SQS | Operação de suporte | Mensagens com falha repetida |
 
 Essa abordagem garante que nenhuma requisição seja perdida em picos de carga: mensagens aguardam na fila até que
-um worker esteja disponível para processá-las.
+um worker do processor esteja disponível para processá-las.
 
-Consulte [Mensageria](./messaging.md) para a lista de filas e contratos de mensagem.
+## Contratos de API e eventos
 
-## Worker de processamento
+Os contratos canônicos (Contract First) para API REST e mensageria estão em [Contract First](./contracts/guides/contract.md), com os arquivos formais em:
 
-O worker é um serviço .NET executado como job no Kubernetes, provisionado pelo **KEDA ScaledJob** com base no
-número de mensagens na fila SQS. Cada instância processa um único vídeo e encerra.
+- [OpenAPI](./contracts/specs/openapi.yaml)
+- [AsyncAPI](./contracts/specs/asyncapi.yaml)
 
-O worker realiza as seguintes etapas:
+## Processor de vídeo
+
+O `fiapx-processor` é o serviço de domínio responsável por processar vídeos. Operacionalmente, ele roda como workers em jobs do Kubernetes, provisionados pelo **KEDA ScaledJob** com base no número de mensagens na fila SQS. Cada worker processa um único vídeo e encerra.
+
+Cada worker do processor realiza as seguintes etapas:
 
 1. Consome uma mensagem da fila SQS e estende a visibilidade periodicamente durante o processamento.
-2. Extrai os frames do vídeo.
-3. Compacta os frames em um arquivo `.zip`.
-4. Persiste o resultado no S3.
-5. Atualiza o status do processamento no banco de dados.
-6. Publica uma mensagem na fila para notificação por e-mail ao usuário.
+2. Lê o vídeo original no S3 em `videos/{processingJobId}/`.
+3. Extrai os frames do vídeo.
+4. Grava os frames no S3 em `frames/{processingJobId}/`.
+5. Atualiza progresso e status no DynamoDB.
+6. Compacta os frames em `frames/{processingJobId}/frames.zip`.
+7. Publica o evento de conclusão na fila de notificação.
 
 ## Armazenamento
 
 | Recurso | Uso |
-|---------|-----|
-| DynamoDB | Persistência de usuários, vídeos enviados e status de processamento |
-| Amazon S3 | Armazenamento dos vídeos enviados e dos arquivos `.zip` gerados |
+|---|---|
+| DynamoDB | Persistência de usuários, processing jobs, progresso e metadados de arquivos. |
+| Amazon S3 | Armazenamento dos vídeos enviados, frames extraídos e ZIPs gerados. |
 
 ## Escalabilidade
 
-O KEDA monitora o tamanho da fila SQS e provisiona novos workers automaticamente conforme a demanda. O número
+O KEDA monitora o tamanho da fila SQS e provisiona novos workers do `fiapx-processor` automaticamente conforme a demanda. O número
 máximo de workers simultâneos é configurável e está documentado em [Limites do sistema](./limits.md).
 
 ## Notificações
 
-O worker envia uma notificação por e-mail ao usuário ao fim de cada processamento, tanto em caso de sucesso quanto
-de falha. O envio de e-mail é gerenciado pelo **Mailpit** em ambiente local e por um serviço SMTP configurável em
+O worker do notifier consome `VideoProcessingCompleted` e envia uma notificação por e-mail ao usuário ao fim de cada processamento, tanto em caso de sucesso quanto de falha. O envio de e-mail é gerenciado pelo **Mailpit** em ambiente local e por um serviço SMTP configurável em
 produção.
-
-Consulte [Notificações](./notifications.md) para detalhes de configuração.
 
 ## Infraestrutura
 
 O sistema roda em **Amazon EKS**, provisionado via Terraform. Os principais recursos gerenciados são:
 
-- Cluster EKS
-- Filas SQS
-- DynamoDB
-- Buckets S3
+- Cluster Kubernetes com KEDA.
+- Filas SQS.
+- DynamoDB.
+- Buckets S3.
 - Secrets Manager (credenciais e configurações sensíveis)
 
 O provisionamento e as instruções de configuração do ambiente estão no

@@ -4,3 +4,9 @@ desktop.ini
 .DS_Store?
 ._*
 .Spotlight-V100
+
+CLAUDE.md
+CLAUDE.local.md
+.copilot-instructions.md
+.github/copilot-instructions.md
+.codex/instructions.md

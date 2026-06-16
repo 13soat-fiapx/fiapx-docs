@@ -19,7 +19,7 @@ Os prompts usam `~\projects\` como convenção de path. Substitua pelo caminho r
 1. Abra sua ferramenta de IA com acesso ao filesystem (ex: Claude Code)
 2. Carregue `context.md` como contexto (ou referencie-o no seu arquivo local)
 3. Cole o conteúdo do prompt desejado
-4. A ferramenta vai examinar os repositórios indicados e gerar o `SKILL.md` correspondente em `docs/skills/{skill-name}/SKILL.md`
+4. A ferramenta vai examinar os repositórios indicados e gerar o `SKILL.md` correspondente em `skills/{skill-name}/SKILL.md`
 
 ## Atualizando uma skill existente
 

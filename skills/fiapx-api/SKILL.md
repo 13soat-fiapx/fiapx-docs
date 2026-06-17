@@ -1,6 +1,6 @@
 # Skill: fiapx-api
 
-Use this skill when creating or extending a REST API microservice for the TC5 project (Hackathon FIAP X / FIAP POS-Tech Turma 13). It covers `Program.cs` structure, controller patterns, request/response DTOs with FluentValidation, middleware pipeline, JWT auth registration, S3 file upload, Docker Compose for local dev, LocalStack init scripts, Helm chart layout for a Deployment-based service, and integration test infrastructure. This skill complements `fiapx-microservice` (shared conventions, naming, CI/CD, pipeline shape) and does **not** cover ScaledJob consumers, DynamoDB schema design, SQS message contracts, or test assertion patterns — those belong to `fiapx-tests`.
+Use this skill when creating or extending a REST API microservice for the TC5 project (Hackathon FIAP X / FIAP POS-Tech Turma 13). It covers `Program.cs` structure, controller patterns with XmlDoc for Swagger, Application layer organization by domain, request/response DTOs with FluentValidation, middleware pipeline, JWT auth registration, S3 file upload, Docker Compose for local dev, LocalStack init scripts, Helm chart layout for a Deployment-based service, and integration test infrastructure. This skill complements `fiapx-microservice` (shared conventions, naming, CI/CD, pipeline shape) and does **not** cover ScaledJob consumers, DynamoDB schema design, SQS message contracts, or test assertion patterns — those belong to `fiapx-tests`.
 
 ---
 
@@ -19,7 +19,7 @@ src/
   FiapX.Infra.Messaging/            # SQS publisher (if API publishes events)
   FiapX.Infra.Storage/              # S3 client (if API receives file uploads)
 tests/
-  FiapX.Tests.Unit/                 # MSTest + Moq — controller and service tests
+  FiapX.Tests.Unit/                 # MSTest + Moq — AppService unit tests
   FiapX.Tests.Integration/          # MSTest + Testcontainers + WebApplicationFactory
 k8s/
   Chart.yaml
@@ -108,9 +108,14 @@ All service registrations live in `FiapX.Infra.CrossCutting` extension methods. 
 
 Controllers are thin. They inject the concrete AppService, extract `userId` from claims when needed, delegate to the AppService, and map the result to an HTTP response. No business logic belongs in a controller.
 
+Add XmlDoc to every controller class and action — Swagger uses it to populate operation descriptions.
+
 ### Standard authenticated controller
 
 ```csharp
+/// <summary>
+///     Manages video resources for the authenticated user.
+/// </summary>
 [ApiController]
 [ApiExplorerSettings(GroupName = "v1")]
 [Route("[controller]")]
@@ -120,6 +125,11 @@ public class VideosController(
     ICurrentUserService currentUserService)
     : ControllerBase
 {
+    /// <summary>
+    ///     Creates a new video.
+    /// </summary>
+    /// <response code="201">Video created.</response>
+    /// <response code="400">Invalid request.</response>
     [HttpPost]
     [ProducesResponseType(typeof(CreateItemResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(void), StatusCodes.Status400BadRequest)]
@@ -130,6 +140,11 @@ public class VideosController(
         return CreatedAtAction(nameof(GetById), new { id = response.CreatedId }, response);
     }
 
+    /// <summary>
+    ///     Returns a video by ID.
+    /// </summary>
+    /// <response code="200">Video found.</response>
+    /// <response code="404">Video not found.</response>
     [HttpGet("{id:guid}")]
     [ProducesResponseType(typeof(GetVideoResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(void), StatusCodes.Status404NotFound)]
@@ -145,12 +160,19 @@ public class VideosController(
 ### Anonymous controller (webhooks, public endpoints)
 
 ```csharp
+/// <summary>
+///     Receives payment status callbacks from the payment gateway.
+/// </summary>
 [ApiController]
 [ApiExplorerSettings(GroupName = "v1")]
 [Route("callbacks/payment")]
 [AllowAnonymous]
 public class PaymentCallbackController(PaymentAppService paymentService) : ControllerBase
 {
+    /// <summary>
+    ///     Processes a payment webhook notification.
+    /// </summary>
+    /// <response code="202">Notification accepted.</response>
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status202Accepted)]
     public async Task<IActionResult> PaymentWebhook([FromBody] JsonElement payload, CancellationToken cancellationToken)
@@ -168,7 +190,65 @@ Route convention:
 
 ---
 
-## 4. Authentication and userId extraction
+## 4. Application layer structure
+
+Organize by domain, not by artifact type:
+
+```
+FiapX.Application/
+  {Domain}/
+    Requests/     # Input DTOs
+    Responses/    # Output DTOs
+    Services/     # AppService — one class per domain
+    Validators/   # FluentValidation validators
+  Utils/
+    IAppService.cs            # Marker interface
+    CommonResponses/          # CreateItemResponse, UpdateItemResponse
+    PagedList/                # PaginatedListRequest, PaginatedListResponse<T>
+    Options/                  # AppInfo and other config POCOs
+```
+
+### AppService pattern
+
+AppServices implement the `IAppService` marker interface. Controllers inject the **concrete** type — no `IVideoAppService` is needed.
+
+```csharp
+public class VideoAppService(
+    IAmazonDynamoDB dynamoDb,
+    IOptions<StorageOptions> storageOptions)
+    : IAppService
+{
+    public async Task<CreateItemResponse> CreateAsync(
+        CreateVideoRequest request, string userId, CancellationToken cancellationToken)
+    {
+        var id = Guid.NewGuid();
+        // persist to DynamoDB, publish events, etc.
+        return new CreateItemResponse { CreatedId = id };
+    }
+}
+```
+
+### Auto-registration
+
+`AddAppServices` scans the Application assembly and registers every `IAppService` implementor as a scoped service:
+
+```csharp
+// In FiapX.Infra.CrossCutting:
+public static IServiceCollection AddAppServices(this IServiceCollection services, IConfiguration configuration)
+{
+    var appServices = typeof(IAppService).Assembly.GetTypes()
+        .Where(t => t.GetInterfaces().Contains(typeof(IAppService)));
+    foreach (var svc in appServices)
+        services.AddScoped(svc);
+
+    services.Configure<AppInfo>(configuration.GetSection(nameof(AppInfo)));
+    return services;
+}
+```
+
+---
+
+## 5. Authentication and userId extraction
 
 Register authentication in `Program.cs`:
 
@@ -190,7 +270,7 @@ var userId = currentUserService.GetData().UserId;
 
 ---
 
-## 5. Middleware pipeline
+## 6. Middleware pipeline
 
 Order is mandatory:
 
@@ -300,14 +380,19 @@ public class DomainValidationMiddleware(RequestDelegate next)
 
 ---
 
-## 6. Request/response and FluentValidation
+## 7. Request/response and FluentValidation
 
 ### Request DTOs
+
+Add `/// <summary>` per property — Swagger uses it in the schema documentation.
 
 ```csharp
 public class CreateVideoRequest
 {
+    /// <summary>Video title.</summary>
     public required string Title { get; init; }
+
+    /// <summary>Short description of the video content.</summary>
     public required string Description { get; init; }
 }
 ```
@@ -364,11 +449,16 @@ public abstract class PaginatedListResponse<T>(IEnumerable<T> items, int totalCo
 
 ---
 
-## 7. S3 file upload
+## 8. S3 file upload
 
 ### Controller action
 
 ```csharp
+/// <summary>
+///     Uploads a video file to S3 and returns its storage key.
+/// </summary>
+/// <response code="200">File uploaded successfully.</response>
+/// <response code="400">Invalid file.</response>
 [HttpPost("upload")]
 [ProducesResponseType(typeof(UploadVideoResponse), StatusCodes.Status200OK)]
 [ProducesResponseType(typeof(void), StatusCodes.Status400BadRequest)]
@@ -440,7 +530,7 @@ echo "Bucket '$BUCKET' created."
 
 ---
 
-## 8. Docker Compose
+## 9. Docker Compose
 
 ```yaml
 name: fiapx-{service-name}
@@ -514,7 +604,7 @@ volumes:
 
 ---
 
-## 9. LocalStack init scripts
+## 10. LocalStack init scripts
 
 Scripts live in `scripts/localstack/`. Naming follows execution order.
 
@@ -548,7 +638,7 @@ done
 
 ---
 
-## 10. Helm chart
+## 11. Helm chart
 
 APIs use `Deployment` + `Service` + `Ingress` + `HPA`. Never use `ScaledJob` for an HTTP API.
 
@@ -771,7 +861,7 @@ spec:
 
 ---
 
-## 11. Integration test infrastructure
+## 12. Integration test infrastructure
 
 Controllers are tested via integration tests that call the API over HTTP. Unit tests target AppServices. See `fiapx-tests` for assertion patterns, test structure, and AppService testing conventions.
 
@@ -889,7 +979,7 @@ Set `Copy to Output Directory = Copy if newer` on all files under `scripts/local
 
 ---
 
-## 12. Anti-patterns
+## 13. Anti-patterns
 
 **Do not put business logic in controllers.**
 Controllers extract `userId`, call the AppService, and return the HTTP result. Validation, orchestration, and domain logic belong in the Application layer.
@@ -929,3 +1019,21 @@ The TC5 AWS stack is EKS + SQS + DynamoDB + S3 + ECR + Secrets Manager. Auth goe
 
 **Do not declare secrets in the Helm chart that the service does not use.**
 Only declare `ExternalSecret` and `env` entries for secrets the API actually consumes.
+
+**Do not create a named interface per AppService.**
+AppServices implement only the `IAppService` marker interface and are injected as concrete types. There is no `IVideoAppService` pattern in this project.
+
+**Do not use an explicit constructor when a primary constructor suffices.**
+Use C# primary constructors for any class that has exactly one constructor with parameters. Do not write an explicit `public ClassName(Foo foo) { _foo = foo; }` block — let the primary constructor handle it. Classes with no constructor parameters do not need a primary constructor either.
+
+```csharp
+// correct
+public class VideoAppService(IAmazonDynamoDB dynamo, IOptions<StorageOptions> opts) : IAppService { ... }
+
+// wrong
+public class VideoAppService : IAppService
+{
+    private readonly IAmazonDynamoDB _dynamo;
+    public VideoAppService(IAmazonDynamoDB dynamo) { _dynamo = dynamo; }
+}
+```

@@ -590,27 +590,45 @@ public static class VideoProcessingMessageMocks
     // Serialized SQS message body — ready for SendMessageAsync
     public static string SucceededEvent => JsonSerializer.Serialize(new VideoProcessingCompletedEvent
     {
-        VideoId = Guid.NewGuid(),
-        UserId = "auth0|test-user",
-        UserEmail = "user@example.com",
-        Status = VideoStatus.Succeeded,
+        ProcessingJobId = Guid.NewGuid(),
+        User = new UserNotificationTarget
+        {
+            Id = "auth0|test-user",
+            Name = "Test User",
+            Email = "user@example.com",
+        },
+        Status = ProcessingTerminalStatus.Succeeded,
+        Messages = [],
+        CompletedAt = DateTime.UtcNow,
     });
 
     public static string FailedEvent => JsonSerializer.Serialize(new VideoProcessingCompletedEvent
     {
-        VideoId = Guid.NewGuid(),
-        UserId = "auth0|test-user",
-        UserEmail = "user@example.com",
-        Status = VideoStatus.Failed,
+        ProcessingJobId = Guid.NewGuid(),
+        User = new UserNotificationTarget
+        {
+            Id = "auth0|test-user",
+            Name = "Test User",
+            Email = "user@example.com",
+        },
+        Status = ProcessingTerminalStatus.Failed,
+        Messages = [new ProcessingMessage { Code = "PROC-9000", Message = "Processing failed.", Severity = MessageSeverity.Error }],
+        CompletedAt = DateTime.UtcNow,
     });
 
     // Returns the object (not JSON) — for unit tests
     public static VideoProcessingCompletedEvent BuildSucceededEvent(string userEmail = "user@example.com") => new()
     {
-        VideoId = Guid.NewGuid(),
-        UserId = "auth0|test-user",
-        UserEmail = userEmail,
-        Status = VideoStatus.Succeeded,
+        ProcessingJobId = Guid.NewGuid(),
+        User = new UserNotificationTarget
+        {
+            Id = "auth0|test-user",
+            Name = "Test User",
+            Email = userEmail,
+        },
+        Status = ProcessingTerminalStatus.Succeeded,
+        Messages = [],
+        CompletedAt = DateTime.UtcNow,
     };
 }
 ```

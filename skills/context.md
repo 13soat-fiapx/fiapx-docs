@@ -22,6 +22,8 @@ Plataforma de processamento de vídeos em nuvem. O usuário envia um vídeo e fa
 - `fiapx-{env}-video-processing-requested` — API publica; processor consome
 - `fiapx-{env}-video-processing-completed` — processor publica; notifier consome
 
+Todas as filas possuem DLQ (`{nome}-dlq`) com `maxReceiveCount = 3`.
+
 ## Stack
 
 ### Aplicação
@@ -59,19 +61,31 @@ Plataforma de processamento de vídeos em nuvem. O usuário envia um vídeo e fa
 
 Convenção de nomes de tabelas: `fiapx-{env}-{table_name}-db`
 
-### Tabela de jobs (`fiapx-{env}-jobs-db`)
+### Tabela de vídeos (`fiapx-{env}-videos-db`)
 
-| Atributo       | Tipo   | Observação                                        |
-|----------------|--------|---------------------------------------------------|
-| `id`           | String | PK — GUID                                         |
-| `userId`       | String | GSI `userId-index`                                |
-| `fileName`     | String |                                                   |
-| `status`       | String | PENDING / PROCESSING / COMPLETED / FAILED         |
-| `progress`     | Number | 0–100                                             |
-| `outputKey`    | String | S3 key do zip resultante                          |
-| `errorMessage` | String | Preenchido em caso de falha                       |
-| `createdAt`    | String | ISO 8601                                          |
-| `updatedAt`    | String | ISO 8601                                          |
+| Atributo                | Tipo   | Observação                                                      |
+|-------------------------|--------|-----------------------------------------------------------------|
+| `id`                    | String | PK — GUID (processingJobId)                                     |
+| `userId`                | String | GSI `userId-index` — subject do JWT                             |
+| `status`                | String | `upload_pending` / `queued` / `processing` / `succeeded` / `failed` |
+| `originalFileName`      | String |                                                                 |
+| `contentType`           | String |                                                                 |
+| `sizeBytes`             | Number |                                                                 |
+| `checksum`              | String | Opcional; informado pelo cliente                                |
+| `inputFile`             | Map    | S3ObjectReference: `bucket`, `key`, `region`                   |
+| `outputPrefix`          | String | Prefixo S3 onde frames e ZIP são gravados                       |
+| `resultFile`            | Map    | S3ObjectReference do ZIP final; preenchido em `succeeded`       |
+| `resultSizeBytes`       | Number | Opcional                                                        |
+| `resultChecksum`        | String | Opcional                                                        |
+| `description`           | String | Opcional                                                        |
+| `author`                | String | Opcional                                                        |
+| `clientReference`       | String | Opcional — identificador de negócio do cliente                  |
+| `progressPercentage`    | Number | 0–100                                                           |
+| `estimatedCompletionTime` | String | ISO 8601; opcional                                            |
+| `messages`              | List   | Array de `{code, message, severity}`                            |
+| `createdAt`             | String | ISO 8601                                                        |
+| `updatedAt`             | String | ISO 8601                                                        |
+| `expireAt`              | Number | Unix timestamp — TTL do DynamoDB                                |
 
 ## SonarQube
 

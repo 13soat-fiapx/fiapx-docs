@@ -33,6 +33,7 @@ Examine os seguintes repositórios locais antes de escrever a skill:
 - `~\projects\mechanics-billing` — referência de estrutura de camadas TC4
 
 Para a seção de DynamoDB local, compare duas fontes e documente o padrão resultante para o TC5:
+
 - `~\projects\mechanics-billing\scripts\localstack\0.budgets.sh` — como a tabela era criada no LocalStack no TC4
 - `~\projects\fiapx-infra\database\table-videos.tf` — definição atual da tabela no TC5
 

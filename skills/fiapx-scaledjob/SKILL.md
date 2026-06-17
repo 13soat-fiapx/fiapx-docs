@@ -413,14 +413,14 @@ services:
 set -e
 
 awslocal dynamodb create-table \
-  --table-name "fiapx-dev-my-table" \
+  --table-name "fiapx-dev-my-table-db" \
   --attribute-definitions \
       AttributeName=id,AttributeType=S \
   --key-schema \
       AttributeName=id,KeyType=HASH \
   --billing-mode PAY_PER_REQUEST
 
-echo "Table 'fiapx-dev-my-table' created."
+echo "Table 'fiapx-dev-my-table-db' created."
 
 awslocal dynamodb batch-write-item \
   --request-items file:///seeds/items.json
@@ -432,7 +432,7 @@ For tables with a GSI, add to `create-table`:
 
 ```bash
 awslocal dynamodb create-table \
-  --table-name "fiapx-dev-my-table" \
+  --table-name "fiapx-dev-my-table-db" \
   --attribute-definitions \
       AttributeName=id,AttributeType=S \
       AttributeName=externalId,AttributeType=S \

@@ -48,6 +48,12 @@ mantidos em repositório dedicado.
 
 - [Link análise de qualidade](#)
 
+## Desenvolvimento assistido por IA
+
+A pasta `docs/skills/` contém padrões do projeto organizados como skills para ferramentas de IA assistiva (Claude Code, GitHub Copilot, Codex, entre outras).
+
+Para configurar sua ferramenta e entender como usar as skills, consulte [Skills](./docs/skills/README.md).
+
 ## Links úteis
 
 <!-- Mantenha a lista em ordem alfabética -->

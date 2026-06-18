@@ -1,11 +1,11 @@
 # Resumo
 
-Este documento resume o contrato técnico (`docs/contracts/guides/contract.md`) em formato de tabela para leitura rápida.
+Este documento resume o contrato técnico (`docs/contracts/contract.md`) em formato de tabela para leitura rápida.
 
-Os contratos formais continuam em:
+Os contratos formais estão em `fiapx-web`:
 
-- `docs/contracts/specs/openapi.yaml`
-- `docs/contracts/specs/asyncapi.yaml`
+- [`contracts/openapi.yaml`](https://github.com/13soat-fiapx/fiapx-web/blob/main/contracts/openapi.yaml)
+- [`contracts/asyncapi.yaml`](https://github.com/13soat-fiapx/fiapx-web/blob/main/contracts/asyncapi.yaml)
 
 ## REST (v1)
 

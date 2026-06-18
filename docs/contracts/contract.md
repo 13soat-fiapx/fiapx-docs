@@ -13,10 +13,10 @@ Este documento define o contrato canônico do FIAP X para HTTP (OpenAPI) e event
 
 ## Artefatos
 
-- OpenAPI: `docs/contracts/specs/openapi.yaml`.
-- AsyncAPI: `docs/contracts/specs/asyncapi.yaml`.
-- Resumo: `docs/contracts/guides/contract-summary.md`.
-- Documentação HTML gerada: `docs/contracts/generated/openapi/index.html` e `docs/contracts/generated/asyncapi/index.html`.
+- OpenAPI: [`contracts/openapi.yaml`](https://github.com/13soat-fiapx/fiapx-web/blob/main/contracts/openapi.yaml) em `fiapx-web`.
+- AsyncAPI: [`contracts/asyncapi.yaml`](https://github.com/13soat-fiapx/fiapx-web/blob/main/contracts/asyncapi.yaml) em `fiapx-web`.
+- Resumo: `docs/contracts/contract-summary.md`.
+- Documentação HTML: gerada e servida pelo [fiapx-web](https://github.com/13soat-fiapx/fiapx-web).
 
 ## Princípios de contrato
 
@@ -180,7 +180,7 @@ curl --location --request GET 'https://api.fiapx.com/v1/files/<fileId>/content' 
 
 ## Mensageria
 
-- Contratos detalhados em `docs/contracts/specs/asyncapi.yaml`.
+- Contratos detalhados em [`contracts/asyncapi.yaml`](https://github.com/13soat-fiapx/fiapx-web/blob/main/contracts/asyncapi.yaml) em `fiapx-web`.
 - Filas canônicas SQS:
 
 | Fila | Papel |

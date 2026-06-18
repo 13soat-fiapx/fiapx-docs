@@ -59,6 +59,6 @@ Para configurar sua ferramenta e entender como usar as skills, consulte [Skills]
 <!-- Mantenha a lista em ordem alfabética -->
 
 - [Arquitetura](./docs/architecture.md)
-- [Contract first](./docs/contracts/guides/contract.md)
-- [Resumo dos contratos](./docs/contracts/guides/contract-summary.md)
-- [Contratos e geração de HTML](./docs/contracts/README.md)
+- [Contract first](./docs/contracts/contract.md)
+- [Contratos](./docs/contracts/README.md)
+- [Resumo dos contratos](./docs/contracts/contract-summary.md)

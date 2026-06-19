@@ -6,22 +6,24 @@ Cobre os fluxos principais do sistema FIAP X.
 
 ![Sequence diagram — upload de vídeo](images/seq-upload.svg)
 
-O fluxo de upload é assíncrono: o client recebe a confirmação imediatamente após o envio, enquanto o processamento do vídeo ocorre em background. O resultado fica disponível via polling.
+O fluxo de upload é assíncrono e usa upload direto no S3 via presigned URL: o client faz o upload sem trafegar bytes pela API. O processamento do vídeo ocorre em background e o resultado fica disponível via polling.
 
-1. Client envia `POST /videos` com o arquivo e o JWT no header.
+1. Client envia `POST /v1/processing-jobs` com JSON de metadados (`inputFile`, `description`, `author`) e o JWT no header.
 2. API Gateway valida o JWT via JWKS (Auth0) e encaminha a requisição com o claim `sub` para o `fiapx-api`. Retorna `401` se o token for inválido.
-3. `fiapx-api` cria o registro no DynamoDB com `status=PENDING`.
-4. `fiapx-api` faz upload do vídeo fonte para o S3.
-5. `fiapx-api` publica mensagem na fila `video-processing-requested` com `videoId`, `userId` e `s3Key`.
-6. `fiapx-api` retorna `202 Accepted` com o `videoId` ao client.
-7. KEDA detecta mensagem na fila e cria um pod do `fiapx-processor`.
-8. `fiapx-processor` consome a mensagem da fila e estende o `VisibilityTimeout` periodicamente enquanto processa.
-9. `fiapx-processor` atualiza o status para `PROCESSING` no DynamoDB.
-10. `fiapx-processor` baixa o vídeo fonte do S3.
-11. `fiapx-processor` extrai os frames e comprime em ZIP.
-12. `fiapx-processor` faz upload do ZIP para o S3.
-13. `fiapx-processor` atualiza o registro com `status=COMPLETED` e `outputKey` e deleta a mensagem da fila.
-14. Client faz polling em `GET /videos/{id}` e recebe `200` com o status atual e a presigned URL para download quando o processamento estiver concluído.
+3. `fiapx-api` cria o registro no DynamoDB com `status=upload_pending` e retorna `201 Created` com `Location`, `processingJobId` e `upload.url` (presigned URL do S3) ao client.
+4. Client faz `PUT` diretamente na presigned URL do S3 com os bytes do vídeo.
+5. Client envia `POST /v1/processing-jobs/{processingJobId}/upload-completion` confirmando o upload.
+6. `fiapx-api` valida o arquivo no S3, atualiza o status para `queued` no DynamoDB e publica mensagem na fila `video-processing-requested` com `processingJobId`, `userId` e `inputFile`.
+7. `fiapx-api` retorna `202 Accepted` com `Location` e `Retry-After` ao client.
+8. KEDA detecta mensagem na fila e cria um pod do `fiapx-processor`.
+9. `fiapx-processor` consome a mensagem da fila e estende o `VisibilityTimeout` periodicamente enquanto processa.
+10. `fiapx-processor` atualiza o status para `processing` no DynamoDB.
+11. `fiapx-processor` baixa o vídeo fonte do S3.
+12. `fiapx-processor` extrai os frames e comprime em ZIP.
+13. `fiapx-processor` faz upload do ZIP para o S3.
+14. `fiapx-processor` atualiza o registro com `status=succeeded` e `outputPrefix`/`resultFile`, publica na fila `video-processing-completed` e deleta a mensagem da fila de processamento.
+15. Client faz polling em `GET /v1/processing-jobs/{processingJobId}` e recebe `200` com status atual. Quando o processamento conclui, recebe `303 See Other` com `Location: /v1/files/{fileId}`.
+16. Client segue o redirect e chama `GET /v1/files/{fileId}/content` para obter o redirect para a presigned URL de download do ZIP.
 
 ## Erro no Processamento
 

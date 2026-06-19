@@ -62,4 +62,5 @@ Para configurar sua ferramenta e entender como usar as skills, consulte [Skills]
 - [Contract first](./docs/contracts/contract.md)
 - [Contratos](./docs/contracts/README.md)
 - [Diagramas de sequência](./docs/sequence-diagrams.md)
+- [Pipelines de CI/CD](./docs/pipelines.md)
 - [Resumo dos contratos](./docs/contracts/contract-summary.md)

@@ -1,0 +1,164 @@
+<svg width="100%" viewBox="0 0 680 1020" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>fiapx — sequence diagram: upload flow</title>
+  <desc>Fluxo de upload com presigned URL, upload-completion, KEDA ScaledJob e polling com redirect.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#555" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrow-d" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#999" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="680" height="1020" fill="#f8f8f8"/>
+
+  <!-- Actors -->
+  <rect x="14"  y="16" width="72"  height="40" rx="6" fill="#555"    fill-opacity="0.10" stroke="#555"    stroke-width="0.8"/>
+  <text x="50"  y="36" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13" font-weight="700" fill="#222">Client</text>
+
+  <rect x="97"  y="16" width="86"  height="40" rx="6" fill="#1B6B8A" fill-opacity="0.15" stroke="#1B6B8A" stroke-width="0.8"/>
+  <text x="140" y="36" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13" font-weight="700" fill="#0E3D52">Gateway</text>
+
+  <rect x="194" y="16" width="72"  height="40" rx="6" fill="#1B6B8A" fill-opacity="0.15" stroke="#1B6B8A" stroke-width="0.8"/>
+  <text x="230" y="36" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13" font-weight="700" fill="#0E3D52">api</text>
+
+  <rect x="277" y="16" width="76"  height="40" rx="6" fill="#1E7A4A" fill-opacity="0.15" stroke="#1E7A4A" stroke-width="0.8"/>
+  <text x="315" y="36" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13" font-weight="700" fill="#0E4A28">SQS</text>
+
+  <rect x="364" y="16" width="104" height="40" rx="6" fill="#B07A2A" fill-opacity="0.18" stroke="#B07A2A" stroke-width="0.8"/>
+  <text x="416" y="36" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13" font-weight="700" fill="#5A3C10">processor</text>
+
+  <rect x="479" y="16" width="90"  height="40" rx="6" fill="#7A5A9A" fill-opacity="0.15" stroke="#7A5A9A" stroke-width="0.8"/>
+  <text x="524" y="36" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13" font-weight="700" fill="#4A2E7A">DynamoDB</text>
+
+  <rect x="580" y="16" width="80"  height="40" rx="6" fill="#7A5A9A" fill-opacity="0.15" stroke="#7A5A9A" stroke-width="0.8"/>
+  <text x="620" y="36" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="13" font-weight="700" fill="#4A2E7A">S3</text>
+
+  <!-- Lifelines -->
+  <line x1="50"  y1="56" x2="50"  y2="990" stroke="#aaa" stroke-width="0.5" stroke-dasharray="4 3"/>
+  <line x1="140" y1="56" x2="140" y2="990" stroke="#aaa" stroke-width="0.5" stroke-dasharray="4 3"/>
+  <line x1="230" y1="56" x2="230" y2="990" stroke="#aaa" stroke-width="0.5" stroke-dasharray="4 3"/>
+  <line x1="315" y1="56" x2="315" y2="990" stroke="#aaa" stroke-width="0.5" stroke-dasharray="4 3"/>
+  <line x1="416" y1="56" x2="416" y2="990" stroke="#aaa" stroke-width="0.5" stroke-dasharray="4 3"/>
+  <line x1="524" y1="56" x2="524" y2="990" stroke="#aaa" stroke-width="0.5" stroke-dasharray="4 3"/>
+  <line x1="620" y1="56" x2="620" y2="990" stroke="#aaa" stroke-width="0.5" stroke-dasharray="4 3"/>
+
+  <!-- 1 -->
+  <text x="16" y="88" dominant-baseline="central" font-family="sans-serif" font-size="10" fill="#999">1</text>
+  <line x1="50" y1="88" x2="136" y2="88" stroke="#555" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="95" y="80" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#555">POST /v1/processing-jobs</text>
+
+  <!-- 2 -->
+  <text x="16" y="132" dominant-baseline="central" font-family="sans-serif" font-size="10" fill="#999">2</text>
+  <text x="150" y="122" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#999">JWT valid?</text>
+  <line x1="140" y1="132" x2="54" y2="132" stroke="#999" stroke-width="0.8" stroke-dasharray="4 3" marker-end="url(#arrow-d)"/>
+  <text x="95" y="124" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#999">401 if invalid</text>
+  <line x1="140" y1="143" x2="226" y2="143" stroke="#555" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="183" y="135" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#555">forward + sub claim</text>
+
+  <!-- 3 -->
+  <text x="16" y="176" dominant-baseline="central" font-family="sans-serif" font-size="10" fill="#999">3</text>
+  <line x1="230" y1="176" x2="520" y2="176" stroke="#555" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="375" y="168" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#555">put item · status=upload_pending</text>
+  <line x1="520" y1="192" x2="234" y2="192" stroke="#999" stroke-width="0.8" stroke-dasharray="4 3" marker-end="url(#arrow-d)"/>
+  <line x1="230" y1="210" x2="54"  y2="210" stroke="#999" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arrow-d)"/>
+  <text x="140" y="202" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#999">201 · processingJobId · upload.url</text>
+
+  <!-- 4 -->
+  <text x="16" y="242" dominant-baseline="central" font-family="sans-serif" font-size="10" fill="#999">4</text>
+  <line x1="50" y1="242" x2="616" y2="242" stroke="#555" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="333" y="234" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#555">PUT presigned URL (video bytes)</text>
+
+  <!-- 5 -->
+  <text x="16" y="286" dominant-baseline="central" font-family="sans-serif" font-size="10" fill="#999">5</text>
+  <line x1="50"  y1="286" x2="136" y2="286" stroke="#555" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <line x1="140" y1="286" x2="226" y2="286" stroke="#555" stroke-width="1.0" marker-end="url(#arrow)"/>
+  <text x="140" y="278" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#555">POST .../upload-completion</text>
+
+  <!-- 6 -->
+  <text x="16" y="330" dominant-baseline="central" font-family="sans-serif" font-size="10" fill="#999">6</text>
+  <line x1="230" y1="330" x2="616" y2="330" stroke="#555" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="423" y="322" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#555">head object (validate upload)</text>
+  <line x1="230" y1="352" x2="520" y2="352" stroke="#555" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="375" y="344" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#555">update status=queued</text>
+  <line x1="230" y1="374" x2="311" y2="374" stroke="#555" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="270" y="366" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#555">publish message</text>
+
+  <!-- 7 -->
+  <text x="16" y="410" dominant-baseline="central" font-family="sans-serif" font-size="10" fill="#999">7</text>
+  <line x1="230" y1="410" x2="54" y2="410" stroke="#999" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arrow-d)"/>
+  <text x="140" y="402" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#999">202 Accepted · Location · Retry-After</text>
+
+  <!-- async separator -->
+  <line x1="30" y1="432" x2="650" y2="432" stroke="#ccc" stroke-width="0.5" stroke-dasharray="2 4"/>
+  <text x="340" y="444" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#999">async — KEDA ScaledJob triggered by queue depth</text>
+
+  <!-- 8 -->
+  <text x="16" y="466" dominant-baseline="central" font-family="sans-serif" font-size="10" fill="#999">8</text>
+  <line x1="315" y1="466" x2="412" y2="466" stroke="#555" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="363" y="458" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#555">spawn job pod</text>
+
+  <!-- 9 -->
+  <text x="16" y="510" dominant-baseline="central" font-family="sans-serif" font-size="10" fill="#999">9</text>
+  <line x1="416" y1="510" x2="319" y2="510" stroke="#555" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="363" y="502" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#555">receive · extend VisibilityTimeout</text>
+
+  <!-- 10 -->
+  <text x="16" y="554" dominant-baseline="central" font-family="sans-serif" font-size="10" fill="#999">10</text>
+  <line x1="416" y1="554" x2="520" y2="554" stroke="#555" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="468" y="546" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#555">status=processing</text>
+
+  <!-- 11 -->
+  <text x="16" y="598" dominant-baseline="central" font-family="sans-serif" font-size="10" fill="#999">11</text>
+  <line x1="416" y1="598" x2="616" y2="598" stroke="#555" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="518" y="590" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#555">get object (source video)</text>
+  <line x1="616" y1="612" x2="420" y2="612" stroke="#999" stroke-width="0.8" stroke-dasharray="4 3" marker-end="url(#arrow-d)"/>
+  <text x="518" y="622" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#999">video bytes</text>
+
+  <!-- 12 -->
+  <text x="16" y="644" dominant-baseline="central" font-family="sans-serif" font-size="10" fill="#999">12</text>
+  <rect x="381" y="631" width="70" height="24" rx="4" fill="#f0f0f0" stroke="#ccc" stroke-width="0.5"/>
+  <text x="416" y="643" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#555">extract + ZIP</text>
+
+  <!-- 13 -->
+  <text x="16" y="676" dominant-baseline="central" font-family="sans-serif" font-size="10" fill="#999">13</text>
+  <line x1="416" y1="676" x2="616" y2="676" stroke="#555" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="518" y="668" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#555">put object (frames.zip)</text>
+
+  <!-- 14 -->
+  <text x="16" y="716" dominant-baseline="central" font-family="sans-serif" font-size="10" fill="#999">14</text>
+  <line x1="416" y1="716" x2="520" y2="716" stroke="#555" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="468" y="708" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#555">status=succeeded · outputPrefix</text>
+  <line x1="416" y1="738" x2="319" y2="738" stroke="#555" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="363" y="730" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#555">publish · video-processing-completed</text>
+  <line x1="416" y1="760" x2="319" y2="760" stroke="#555" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="363" y="752" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#555">delete message</text>
+
+  <!-- polling separator -->
+  <line x1="30" y1="782" x2="650" y2="782" stroke="#ccc" stroke-width="0.5" stroke-dasharray="2 4"/>
+  <text x="340" y="794" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#999">client polling</text>
+
+  <!-- 15 -->
+  <text x="16" y="816" dominant-baseline="central" font-family="sans-serif" font-size="10" fill="#999">15</text>
+  <line x1="50"  y1="816" x2="136" y2="816" stroke="#555" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <line x1="140" y1="816" x2="226" y2="816" stroke="#555" stroke-width="1.0" marker-end="url(#arrow)"/>
+  <text x="140" y="808" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#555">GET /v1/processing-jobs/{id}</text>
+  <line x1="230" y1="816" x2="520" y2="816" stroke="#555" stroke-width="1.0" marker-end="url(#arrow)"/>
+  <line x1="520" y1="836" x2="234" y2="836" stroke="#999" stroke-width="0.8" stroke-dasharray="4 3" marker-end="url(#arrow-d)"/>
+  <line x1="230" y1="858" x2="54"  y2="858" stroke="#999" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arrow-d)"/>
+  <text x="140" y="850" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#999">303 See Other · Location: /v1/files/{fileId}</text>
+
+  <!-- 16 -->
+  <text x="16" y="902" dominant-baseline="central" font-family="sans-serif" font-size="10" fill="#999">16</text>
+  <line x1="50"  y1="902" x2="136" y2="902" stroke="#555" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <line x1="140" y1="902" x2="226" y2="902" stroke="#555" stroke-width="1.0" marker-end="url(#arrow)"/>
+  <text x="140" y="894" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#555">GET /v1/files/{fileId}/content</text>
+  <line x1="230" y1="924" x2="54"  y2="924" stroke="#999" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arrow-d)"/>
+  <text x="140" y="916" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#999">302 · Location: presigned URL (ZIP)</text>
+
+  <!-- Legend -->
+  <line x1="30"  y1="968" x2="52"  y2="968" stroke="#555" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="58" y="968" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#555">sync</text>
+  <line x1="110" y1="968" x2="132" y2="968" stroke="#999" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arrow-d)"/>
+  <text x="138" y="968" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#999">return / async</text>
+</svg>

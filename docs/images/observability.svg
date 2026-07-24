@@ -1,0 +1,104 @@
+<svg viewBox="0 0 960 780" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+  <defs>
+    <marker id="arrowSolid" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L7,3 L0,6 Z" fill="#555555"/>
+    </marker>
+    <marker id="arrowDash" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L7,3 L0,6 Z" fill="#999999"/>
+    </marker>
+  </defs>
+
+  <!-- Boundaries -->
+  <rect x="20" y="20" width="600" height="740" rx="8" fill="#1B6B8A" fill-opacity="0.04"
+        stroke="#1B6B8A" stroke-width="1.2" stroke-dasharray="6 3"/>
+  <text x="40" y="45" font-size="10" font-weight="700" letter-spacing="0.5" fill="#0E4F68">CLUSTER EKS</text>
+
+  <rect x="40" y="620" width="560" height="120" rx="8" fill="#B07A2A" fill-opacity="0.05"
+        stroke="#B07A2A" stroke-width="1.2" stroke-dasharray="6 3"/>
+  <text x="55" y="642" font-size="10" font-weight="700" letter-spacing="0.5" fill="#7A5218">NAMESPACE OBSERVABILITY</text>
+
+  <rect x="660" y="20" width="280" height="740" rx="8" fill="#555555" fill-opacity="0.06"
+        stroke="#555555" stroke-width="1.2" stroke-dasharray="6 3"/>
+  <text x="680" y="45" font-size="10" font-weight="700" letter-spacing="0.5" fill="#333333">DATADOG (SITE US5)</text>
+
+  <!-- Nodes: services and queues -->
+  <rect x="60" y="70" width="210" height="66" rx="8" fill="#1B6B8A" fill-opacity="0.15"
+        stroke="#1B6B8A" stroke-width="0.8"/>
+  <text x="76" y="97" font-size="13" font-weight="700" fill="#0E3D52">fiapx-api</text>
+  <text x="76" y="115" font-size="10" fill="#1B6B8A">API .NET 8 + OTel SDK</text>
+
+  <rect x="60" y="180" width="210" height="66" rx="8" fill="#1E7A4A" fill-opacity="0.15"
+        stroke="#1E7A4A" stroke-width="0.8"/>
+  <text x="76" y="207" font-size="13" font-weight="700" fill="#0E4A28">SQS requested</text>
+  <text x="76" y="225" font-size="10" fill="#1E7A4A">traceparent no envelope</text>
+
+  <rect x="60" y="290" width="210" height="66" rx="8" fill="#B07A2A" fill-opacity="0.18"
+        stroke="#B07A2A" stroke-width="0.8"/>
+  <text x="76" y="317" font-size="13" font-weight="700" fill="#5A3C10">fiapx-processor</text>
+  <text x="76" y="335" font-size="10" fill="#7A5218">ScaledJob Bun + OTel SDK</text>
+
+  <rect x="60" y="400" width="210" height="66" rx="8" fill="#1E7A4A" fill-opacity="0.15"
+        stroke="#1E7A4A" stroke-width="0.8"/>
+  <text x="76" y="427" font-size="13" font-weight="700" fill="#0E4A28">SQS completed</text>
+  <text x="76" y="445" font-size="10" fill="#1E7A4A">traceparent propagado</text>
+
+  <rect x="60" y="510" width="210" height="66" rx="8" fill="#B07A2A" fill-opacity="0.18"
+        stroke="#B07A2A" stroke-width="0.8"/>
+  <text x="76" y="537" font-size="13" font-weight="700" fill="#5A3C10">fiapx-notifier</text>
+  <text x="76" y="555" font-size="10" fill="#7A5218">ScaledJob .NET 8 + OTel SDK</text>
+
+  <!-- Nodes: observability namespace -->
+  <rect x="70" y="655" width="220" height="66" rx="8" fill="#7A5A9A" fill-opacity="0.15"
+        stroke="#7A5A9A" stroke-width="0.8"/>
+  <text x="86" y="682" font-size="13" font-weight="700" fill="#4A2E7A">datadog-api-key</text>
+  <text x="86" y="700" font-size="10" fill="#5A3A8A">Secret (chave api-key)</text>
+
+  <rect x="370" y="655" width="210" height="66" rx="8" fill="#B07A2A" fill-opacity="0.18"
+        stroke="#B07A2A" stroke-width="0.8"/>
+  <text x="386" y="682" font-size="13" font-weight="700" fill="#5A3C10">Datadog Agent</text>
+  <text x="386" y="700" font-size="10" fill="#7A5218">kube-state-metrics core</text>
+
+  <!-- Nodes: Datadog -->
+  <rect x="690" y="270" width="220" height="80" rx="8" fill="#555555" fill-opacity="0.10"
+        stroke="#555555" stroke-width="0.8"/>
+  <text x="706" y="300" font-size="13" font-weight="700" fill="#222222">Intake OTLP</text>
+  <text x="706" y="318" font-size="10" fill="#555555">/v1/{traces,metrics,logs}</text>
+
+  <rect x="690" y="640" width="220" height="66" rx="8" fill="#555555" fill-opacity="0.10"
+        stroke="#555555" stroke-width="0.8"/>
+  <text x="706" y="667" font-size="13" font-weight="700" fill="#222222">Intake do Agent</text>
+  <text x="706" y="685" font-size="10" fill="#555555">Kubernetes Overview</text>
+
+  <!-- Arrows: application telemetry (sync, solid) -->
+  <path d="M270,103 L690,290" fill="none" stroke="#555555" stroke-width="1.2" marker-end="url(#arrowSolid)"/>
+  <text x="470" y="180" font-size="9" fill="#555555" text-anchor="middle">OTLP http/protobuf</text>
+
+  <path d="M270,323 L690,315" fill="none" stroke="#555555" stroke-width="1.2" marker-end="url(#arrowSolid)"/>
+
+  <path d="M270,543 L690,340" fill="none" stroke="#555555" stroke-width="1.2" marker-end="url(#arrowSolid)"/>
+
+  <!-- Arrows: messaging (async, dashed) -->
+  <path d="M165,136 L165,180" fill="none" stroke="#999999" stroke-width="1.2" stroke-dasharray="5 3" marker-end="url(#arrowDash)"/>
+  <text x="175" y="162" font-size="9" fill="#999999">publica (traceparent)</text>
+
+  <path d="M165,246 L165,290" fill="none" stroke="#999999" stroke-width="1.2" stroke-dasharray="5 3" marker-end="url(#arrowDash)"/>
+  <text x="175" y="272" font-size="9" fill="#999999">consome</text>
+
+  <path d="M165,356 L165,400" fill="none" stroke="#999999" stroke-width="1.2" stroke-dasharray="5 3" marker-end="url(#arrowDash)"/>
+  <text x="175" y="382" font-size="9" fill="#999999">publica (traceparent propagado)</text>
+
+  <path d="M165,466 L165,510" fill="none" stroke="#999999" stroke-width="1.2" stroke-dasharray="5 3" marker-end="url(#arrowDash)"/>
+  <text x="175" y="492" font-size="9" fill="#999999">consome</text>
+
+  <!-- Arrows: secret distribution (config, dashed) -->
+  <path d="M200,655 L200,576" fill="none" stroke="#999999" stroke-width="1.2" stroke-dasharray="5 3" marker-end="url(#arrowDash)"/>
+  <text x="212" y="604" font-size="9" fill="#999999">espelho via Reflector</text>
+  <text x="212" y="617" font-size="9" fill="#999999">{app}-datadog nos namespaces dos servicos</text>
+
+  <path d="M290,688 L370,688" fill="none" stroke="#999999" stroke-width="1.2" stroke-dasharray="5 3" marker-end="url(#arrowDash)"/>
+  <text x="330" y="680" font-size="9" fill="#999999" text-anchor="middle">api key</text>
+
+  <!-- Arrow: cluster telemetry (sync, solid) -->
+  <path d="M580,688 L690,673" fill="none" stroke="#555555" stroke-width="1.2" marker-end="url(#arrowSolid)"/>
+  <text x="632" y="668" font-size="9" fill="#555555" text-anchor="middle">telemetria de cluster</text>
+</svg>

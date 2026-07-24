@@ -286,6 +286,8 @@ UseAuthorization
 MapControllers
 ```
 
+`CorrelationIdMiddleware` and `RequestLoggingMiddleware` are the baseline for services without OpenTelemetry. Once a service adopts `fiapx-observability`, drop both: OTel's AspNetCore instrumentation covers request logging and the trace's `TraceId` replaces the correlation id — keeping them would duplicate instrumentation.
+
 ### CorrelationIdMiddleware
 
 ```csharp
@@ -1008,8 +1010,8 @@ Each API service mounts under its route prefix (`/{routePrefix}`). Omitting `Use
 **Do not hardcode the route prefix.**
 Route prefix comes from `AppInfo__RoutePrefix` (ConfigMap in k8s, env var in Docker Compose). Never hardcode it in `Program.cs`.
 
-**Do not add Datadog or observability.**
-No observability planned for TC5. Do not add `AddStructuredLogging`, `AddOpenTelemetryObservability`, or any Datadog SDK.
+**Do not implement observability ad hoc.**
+Traces, metrics, and logs go through OpenTelemetry OTLP directly to the Datadog intake, encapsulated in the `FiapX.Infra.Observability` project (`builder.AddObservability(ObservabilityProfile.Api)`). See `fiapx-observability` for the full pattern — do not add Serilog, custom enrichers, or a different exporter.
 
 **Do not use RDS, Cognito, SES, or any non-standard AWS service.**
 The TC5 AWS stack is EKS + SQS + DynamoDB + S3 + ECR + Secrets Manager. Auth goes through Auth0. Email goes through Mailpit (SMTP) — only if the service sends email.

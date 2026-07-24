@@ -34,7 +34,7 @@ Existe uma versão prévia desta skill gerada anteriormente em `skills/fiapx-api
 
 Leia os arquivos relevantes: `Program.cs`, `Controllers/`, `Extensions/`, `Middlewares/`, `Application/`, `k8s/templates/`, `scripts/localstack/`, `docker-compose.yml`, projetos de teste.
 
-Não documente padrões de Datadog ou observabilidade — não está nos planos para o TC5.
+Não documente padrões de observabilidade (Datadog/OpenTelemetry) nesta skill — isso é responsabilidade da skill `fiapx-observability`, que complementa esta.
 
 ## Formato esperado
 
@@ -53,7 +53,7 @@ A skill deve ser um `SKILL.md` em inglês com:
 - Controllers enxutas: injetam AppService concreto e delegam; lógica fica na camada Application
 - Camada Application organizada por domínio: Requests, Responses, Services, Validators
 - Testes unitários testam AppServices, não controllers; controllers são testadas via integração
-- Sem Datadog, sem observabilidade por enquanto
+- Observabilidade (Datadog/OpenTelemetry) é coberta pela skill `fiapx-observability`, não por esta
 - ESO com ClusterSecretStore (criado pela infra); ExternalSecrets por namespace
 - Reflector replica AWS credentials entre namespaces
 - Mailpit como SMTP — apenas se o serviço enviar e-mail

@@ -33,6 +33,8 @@ Short, objective description of what this repository contains.
 
 ## Messaging (if applicable)
 
+## Observability (if applicable)
+
 ## Running locally
 
 ## CI/CD pipeline
@@ -43,12 +45,14 @@ Short, objective description of what this repository contains.
 ### API service sections
 
 - **Environment**: SDK version, dependencies (DynamoDB, Mailpit if applicable)
+- **Observability**: only if the service adopted `fiapx-observability` — use the short template from that skill's `references/deployment.md`
 - **Running locally**: `docker compose up` dependencies, `dotnet run` command, how to get a token, Swagger URL
 - **CI/CD pipeline**: branch-to-environment table, SonarQube setup, required secrets/variables
 
 ### ScaledJob sections
 
 - **Environment**: SDK version, dependencies (SQS, DynamoDB if applicable)
+- **Observability**: only if the service adopted `fiapx-observability` — same template as the API sections
 - **Running locally**: how to test without Compose (run process directly against LocalStack)
 - **CI/CD pipeline**: same as API plus note about `resolve-queue-url` job
 
@@ -229,6 +233,6 @@ Run `terraform apply` in the `messaging` layer of fiapx-infra.
 
 **Do not skip the SonarQube setup in the CI/CD section.** Every service repository requires `SONAR_HOST_URL` and `SONAR_TOKEN` — document them in the secrets table.
 
-**Do not document Datadog or observability.** Not planned for TC5.
+**Do not document observability in services that have not adopted `fiapx-observability`.** Only add the "Observability" README section once the service actually integrates OpenTelemetry/Datadog per that skill; do not add it speculatively.
 
 **Do not add AWS Academy credential warnings to every document.** Cover it once in the CI/CD section (secrets table). Do not repeat it in other sections.

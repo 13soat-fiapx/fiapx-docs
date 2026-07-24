@@ -63,6 +63,6 @@ A skill deve ser um `SKILL.md` em Markdown com:
 - AWS: SQS (mensageria), DynamoDB (persistência em alguns serviços), S3 (upload); **sem SQL Server**
 - LocalStack v3 (`localstack/localstack:3`) para emular AWS em dev e testes — v4 exige autenticação, nunca usar `:latest`
 - Mailpit como SMTP — apenas para serviços que enviam e-mail
-- Sem Datadog, sem observabilidade por enquanto
+- Observabilidade (Datadog/OpenTelemetry) é coberta pela skill `fiapx-observability`, não por esta
 - Logs e variáveis em inglês; comentários minimalistas em inglês
 - Sem emojis em código ou documentação

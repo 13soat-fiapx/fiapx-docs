@@ -21,7 +21,7 @@ Este documento define o contrato canônico do FIAP X para HTTP (OpenAPI) e event
 ## Princípios de contrato
 
 1. API orientada a recursos: substantivos, coleções e itens.
-2. Semântica HTTP correta: `201`, `202`, `200`, `303`, `401`, `403`, `404`, `409`, `413`, `422`, `429` e `5xx`.
+2. Semântica HTTP correta: `201`, `202`, `200`, `303`, `401`, `403`, `404`, `409`, `422`, `429` e `5xx`.
 3. Erros no padrão `application/problem+json` (RFC 9457).
 4. Hypermedia (HATEOAS) em respostas de domínio (`_links`).
 5. Compatibilidade backward para mudanças não disruptivas.

@@ -43,24 +43,36 @@ Acesse o repositório em [fiapx-web](https://github.com/13soat-fiapx/fiapx-web).
 
 ## Análises de Qualidade e Segurança
 
-Os scripts para gerar análises de qualidade de código, vulnerabilidades e conformidade de segurança do projeto são
-mantidos em repositório dedicado.
+As pipelines dos projetos estão integradas ao SonarQube, de forma que é gerada uma análise de qualidade em pull requests para `main` (que é o que precede o deploy em produção), com regras para cobertura de testes mínima de 80% e ausência de problemas de código.
 
-- [Link análise de qualidade](#)
+Foi utilizado o mesmo ambiente criado na Fase 4. O ambiente utiliza uma conta gratuita da AWS e estará disponível somente até meados de agosto de 2026.
+
+- [Repositório (com scripts Terraform)](https://github.com/FIAP-POS-TECH-13SOAT-MECHANICS/mechanics-sonar-plataform)
+- [Ambiente na AWS](http://34.231.107.126)
+
+Utilize a conta abaixo para acessar:
+
+- Usuário: `fiap`
+- Senha: `czb8vdy9tuc4fyu@BGV`
+
+![SonarQube](./docs/images/sonarqube.png)
 
 ## Desenvolvimento assistido por IA
 
-A pasta `docs/skills/` contém padrões do projeto organizados como skills para ferramentas de IA assistiva (Claude Code, GitHub Copilot, Codex, entre outras).
+A pasta `skills/` contém padrões do projeto organizados como skills para ferramentas de IA assistiva (Claude Code, GitHub Copilot, Codex, entre outras).
 
-Para configurar sua ferramenta e entender como usar as skills, consulte [Skills](./docs/skills/README.md).
+Para configurar sua ferramenta e entender como usar as skills, consulte [Skills](./skills/README.md).
 
 ## Links úteis
 
 <!-- Mantenha a lista em ordem alfabética -->
 
 - [Arquitetura](./docs/architecture.md)
+- [Autenticação e autorização](./docs/auth.md)
 - [Contract first](./docs/contracts/contract.md)
 - [Contratos](./docs/contracts/README.md)
 - [Diagramas de sequência](./docs/sequence-diagrams.md)
+- [Limites do sistema](./docs/limits.md)
+- [Observabilidade](./docs/observability.md)
 - [Pipelines de CI/CD](./docs/pipelines.md)
 - [Resumo dos contratos](./docs/contracts/contract-summary.md)

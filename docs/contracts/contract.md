@@ -21,7 +21,7 @@ Este documento define o contrato canônico do FIAP X para HTTP (OpenAPI) e event
 ## Princípios de contrato
 
 1. API orientada a recursos: substantivos, coleções e itens.
-2. Semântica HTTP correta: `201`, `202`, `200`, `303`, `401`, `403`, `404`, `409`, `422`, `429` e `5xx`.
+2. Semântica HTTP correta: `201`, `202`, `200`, `303`, `401`, `403`, `404`, `409`, `413`, `422`, `429` e `5xx`.
 3. Erros no padrão `application/problem+json` (RFC 9457).
 4. Hypermedia (HATEOAS) em respostas de domínio (`_links`).
 5. Compatibilidade backward para mudanças não disruptivas.
@@ -91,7 +91,7 @@ Campos principais do status assíncrono:
 ## Polling e redirect
 
 - Enquanto o processamento estiver em andamento, `GET /v1/processing-jobs/{processingJobId}` retorna `200 OK` com `status`, `progressPercentage`, `estimatedCompletionTime`, `messages` e `_links`.
-- Quando o processamento terminar com sucesso, `GET /v1/processing-jobs/{processingJobId}` retorna `303 See Other` com `Location: /v1/files/{fileId}`.
+- Quando o processamento terminar com sucesso, `GET /v1/processing-jobs/{processingJobId}` retorna `303 See Other` com `Location: /v1/files/{fileId}`. O `303` acontece apenas aqui; o download em si é resolvido por JSON.
 - Quando o processamento falhar, `GET /v1/processing-jobs/{processingJobId}` retorna `200 OK` com `status=failed` e detalhes em `messages`.
 - `Retry-After` deve orientar o intervalo mínimo para nova consulta.
 
@@ -104,7 +104,25 @@ Campos principais do status assíncrono:
 | `GET` | `/v1/processing-jobs` | Lista processamentos do usuário. |
 | `GET` | `/v1/processing-jobs/{processingJobId}` | Consulta status, com `303` em sucesso. |
 | `GET` | `/v1/files/{fileId}` | Retorna metadados do artefato final. |
-| `GET` | `/v1/files/{fileId}/content` | Redireciona para download por URL assinada. |
+| `GET` | `/v1/files/{fileId}/content` | Retorna a URL assinada de download em JSON. |
+| `GET` | `/v1/me` | Retorna os dados do usuário autenticado. |
+
+### `GET /v1/processing-jobs`
+
+Paginada por query params: `page` (inteiro, mínimo `1`, default `1`) e `size` (inteiro, entre `1` e `100`,
+default `20`). Responde `200 OK` com `{ items, page, size, total, _links }`.
+
+### `GET /v1/files/{fileId}/content`
+
+Responde `200 OK` com `{ url, expiresAt }`, **não** um `303`. Um redirect cross-origin seguido por JavaScript é
+enviado pelo navegador com `Origin: null`, que o S3 rejeita. Devolver a URL no corpo deixa o cliente escolher
+como iniciar o download sem que o JS atravesse o salto API => S3.
+
+### `GET /v1/me`
+
+Retorna `id`, `name` e `email` do usuário autenticado, resolvidos pela API a partir do `sub` do JWT e do
+endpoint `/userinfo` do Auth0. Existe para que o cliente exiba os dados do usuário sem precisar falar
+diretamente com o Auth0 nem decodificar o token. Ver [Autenticação e autorização](../auth.md).
 
 ## Exemplo HTTP
 
@@ -156,8 +174,17 @@ curl --request GET 'https://api.fiapx.com/v1/processing-jobs/8f160f70-b26b-4eb2-
 ### 5. Baixar resultado
 
 ```bash
-curl --location --request GET 'https://api.fiapx.com/v1/files/<fileId>/content' \
+curl --request GET 'https://api.fiapx.com/v1/files/<fileId>/content' \
   --header 'Authorization: Bearer <token>'
+```
+
+Resposta:
+
+```json
+{
+  "url": "https://fiapx-prod-artifacts-123456789012.s3.amazonaws.com/frames/...",
+  "expiresAt": "2026-05-29T21:15:00Z"
+}
 ```
 
 ## Segurança (AWS e local)
@@ -188,6 +215,21 @@ curl --location --request GET 'https://api.fiapx.com/v1/files/<fileId>/content' 
 | `video-processing-requested` | Recebe solicitações de processamento de vídeo. |
 | `video-processing-completed` | Recebe eventos de conclusão para envio de e-mail. |
 | `video-processing-requested-dlq` | Recebe mensagens após falhas repetidas de consumo da fila `video-processing-requested`. |
+| `video-processing-completed-dlq` | Recebe mensagens após falhas repetidas de consumo da fila `video-processing-completed`. |
+
+Os nomes acima são lógicos; em cada ambiente as filas recebem o prefixo do projeto
+(`fiapx-{env}-video-processing-requested`). Toda fila tem DLQ, criada automaticamente pelo `for_each` em
+`fiapx-infra/messaging/queues.tf`.
+
+Parâmetros operacionais:
+
+| Parâmetro | Valor |
+|---|---|
+| `maxReceiveCount` | `3` |
+| `visibilityTimeout` da fila | `30s`, renovada periodicamente pelo worker durante o processamento |
+| Retenção da fila principal | `4 dias` |
+| Retenção da DLQ | `14 dias` |
+| `delaySeconds` | `0` |
 
 Garantias e regras:
 
@@ -196,6 +238,10 @@ Garantias e regras:
 - Deduplicação lógica por `processingJobId` e `eventId`.
 - O worker do processor atualiza progresso no DynamoDB durante a execução.
 - KEDA escala workers do `fiapx-processor` a partir da fila de processamento; esse comportamento é operacional, não um campo do payload.
+- A falha de processamento é tratada pelo próprio worker, que marca o job como `failed`, publica em
+  `video-processing-completed` e deleta a mensagem. As DLQs não têm consumidor automático: recebem apenas
+  falhas irrecuperáveis, destinadas a análise manual. Ver
+  [Diagramas de sequência](../sequence-diagrams.md).
 
 ## Evoluções para v2
 

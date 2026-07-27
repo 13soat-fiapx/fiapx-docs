@@ -7,8 +7,8 @@ Limites operacionais do FIAP X, validados pelo `fiapx-processor` antes da execu�
 | Limite | Valor | Configuração no Chart |
 |---|---|---|
 | Duração máxima do vídeo | 10 minutos | `Limits.MaxVideoDurationSeconds` |
-| Grau de paralelismo | 10 workers simultâneos | `Limits.MaxParallelJobs` |
-| Tamanho máximo do arquivo | 500 MB | `Limits.MaxFileSizeBytes` |
+| Grau de paralelismo | 3 workers simultâneos | `Limits.MaxParallelJobs` |
+| Tamanho máximo do arquivo | 300 MB | `Limits.MaxFileSizeBytes` |
 
 Os três são configuráveis por ambiente: nenhum valor deve ser fixado em código.
 
@@ -27,7 +27,7 @@ indefinidamente e consome uma vaga de paralelismo que outros jobs estão esperan
 
 ## Grau de paralelismo
 
-**Valor:** 10 workers simultâneos do `fiapx-processor`.
+**Valor:** 3 workers simultâneos do `fiapx-processor`.
 
 O KEDA cria um job por mensagem na fila (`queueLength: "1"`). O teto de workers simultâneos é o que protege o
 cluster: cada worker baixa o vídeo, roda ffmpeg e monta o ZIP, então o consumo de CPU, memória e disco cresce
@@ -40,7 +40,7 @@ linearmente com o número de pods.
 
 ## Tamanho máximo do arquivo
 
-**Valor:** 500 MB por vídeo.
+**Valor:** 300 MB por vídeo.
 
 O upload vai direto do cliente para o S3 por URL assinada, sem passar pela API. Por isso o limite precisa ser
 aplicado ao iniciar o processamento.

@@ -14,10 +14,11 @@ Os contratos formais estão em `fiapx-web`:
 | `POST` | `/v1/processing-jobs` | JSON com metadados do vídeo (`inputFile`) | `201 Created` + `Location` + `upload.url` | Upload ainda não começou | Cadastra job em `upload_pending` e retorna URL assinada do S3. |
 | `PUT` | URL assinada do S3 | Bytes do vídeo | Resposta do S3 | Não se aplica | Não é endpoint da API; é upload direto para `videos/{processingJobId}/`. |
 | `POST` | `/v1/processing-jobs/{processingJobId}/upload-completion` | Confirmação do upload | `202 Accepted` + `Location` + `Retry-After` | Processing job entra em `queued` | API valida S3, atualiza DynamoDB e publica evento no SQS. |
-| `GET` | `/v1/processing-jobs` | Consulta opcional (`status`, paginação) | `200 OK` | Não se aplica | Lista processamentos do usuário. |
+| `GET` | `/v1/processing-jobs` | Consulta opcional (`status`, `page`, `size`) | `200 OK` com `{ items, page, size, total, _links }` | Não se aplica | Lista paginada dos processamentos do usuário. `size` entre 1 e 100, default 20. |
 | `GET` | `/v1/processing-jobs/{processingJobId}` | Parâmetro de caminho `processingJobId` | `200 OK` com status parcial | `303 See Other` para `/v1/files/{fileId}` | `Retry-After` orienta o polling. |
 | `GET` | `/v1/files/{fileId}` | Parâmetro de caminho `fileId` | `200 OK` | Não se aplica | Metadados finais do artefato. |
-| `GET` | `/v1/files/{fileId}/content` | Parâmetro de caminho `fileId` | `303 See Other` | Não se aplica | Redirecionamento para URL assinada do S3. |
+| `GET` | `/v1/files/{fileId}/content` | Parâmetro de caminho `fileId` | `200 OK` com `{ url, expiresAt }` | Não se aplica | URL assinada do S3. |
+| `GET` | `/v1/me` | Nenhuma | `200 OK` com `{ id, name, email }` | Não se aplica | Dados do usuário autenticado. |
 
 ## Cabeçalhos e Correlação
 
@@ -60,6 +61,8 @@ Os contratos formais estão em `fiapx-web`:
 
 ## Organização S3
 
+Bucket: `fiapx-{env}-artifacts-{accountId}`, criado em `fiapx-infra/storage/artifacts.tf`.
+
 | Objeto | Chave esperada |
 |---|---|
 | Vídeo original | `videos/{processingJobId}/original.{ext}` |
@@ -72,7 +75,15 @@ Os contratos formais estão em `fiapx-web`:
 |---|---|---|---|---|---|
 | `video-processing-requested` | `VideoProcessingRequested` | `video.processing.requested` | `fiapx-api` | `fiapx-processor` | Depois da confirmação do upload no S3. |
 | `video-processing-completed` | `VideoProcessingCompleted` | `video.processing.completed` | `fiapx-processor` | `fiapx-notifier` | Ao concluir com sucesso ou falha. |
-| `video-processing-requested-dlq` | DLQ | Não se aplica | SQS | Operação de suporte | Após tentativas esgotadas. |
+| `video-processing-requested-dlq` | `VideoProcessingRequested` | `video.processing.requested` | SQS | Análise manual | Falha irrecuperável, após as 3 entregas. |
+| `video-processing-completed-dlq` | `VideoProcessingCompleted` | `video.processing.completed` | SQS | Análise manual | Falha irrecuperável, após as 3 entregas. |
+
+Falhas de processamento comuns não chegam à DLQ: o worker as trata, marca o job como `failed` e publica o
+evento de conclusão. As DLQs não têm consumidor automático.
+
+Nomes lógicos; em cada ambiente vale o prefixo `fiapx-{env}-`. Parâmetros operacionais: `maxReceiveCount = 3`,
+`visibilityTimeout` de `30s` (renovada periodicamente pelo worker durante o processamento), retenção de `4 dias` na fila principal e
+`14 dias` na DLQ.
 
 ## Cabeçalhos de Evento (Mensageria)
 

@@ -154,7 +154,7 @@
   <line x1="140" y1="902" x2="226" y2="902" stroke="#555" stroke-width="1.0" marker-end="url(#arrow)"/>
   <text x="140" y="894" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#555">GET /v1/files/{fileId}/content</text>
   <line x1="230" y1="924" x2="54"  y2="924" stroke="#999" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arrow-d)"/>
-  <text x="140" y="916" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#999">302 · Location: presigned URL (ZIP)</text>
+  <text x="140" y="916" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#999">200 OK · { url, expiresAt }</text>
 
   <!-- Legend -->
   <line x1="30"  y1="968" x2="52"  y2="968" stroke="#555" stroke-width="1.2" marker-end="url(#arrow)"/>

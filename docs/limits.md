@@ -50,17 +50,6 @@ aplicado ao iniciar o processamento.
   mensagem de código próprio, publica uma mensagem de falha em `video-processing-completed` e deleta a
   mensagem da fila.
 
-### Validações na API
-
-> Ainda não implementado
-
-- No `POST /v1/processing-jobs`, quando o `inputFile.sizeBytes` declarado ultrapassa o teto, a API responde
-  `413 Payload Too Large` em `application/problem+json` e não gera a URL assinada.
-- Na presigned URL, a própria policy do S3 deve recusar o objeto acima do limite, para que um cliente não
-  contorne a validação declarando um tamanho menor.
-- No `POST /v1/processing-jobs/{id}/upload-completion`, a API já compara o tamanho real no S3 com o
-  declarado; a mesma verificação deve rejeitar o arquivo acima do teto.
-
 ## Limites já aplicados
 
 Estes não fazem parte dos três requisitos acima, mas restringem o sistema hoje e valem registro.
